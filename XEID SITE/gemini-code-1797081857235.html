@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XEID | الموقع الرسمي لمجتمع عيد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    // دوال بديلة فورية للصور في حال عدم وجود الملف المحلي في نفس المجلد (تمنع ظهور الصورة المكسورة نهائياً)
+    window.xeidLogoFallback = function (img) {
+      if (img.dataset.fbDone) return;
+      if (!img.dataset.triedLogo) {
+        img.dataset.triedLogo = "1";
+        img.src = "logo.webp";
+        return;
+      }
+      img.dataset.fbDone = "1";
+      img.src = "data:image/svg+xml;utf8," + encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'>" +
+        "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#fff4c2'/><stop offset='50%' stop-color='#d4af37'/><stop offset='100%' stop-color='#8a6414'/></linearGradient></defs>" +
+        "<rect width='160' height='160' fill='#090806'/>" +
+        "<circle cx='80' cy='80' r='70' fill='none' stroke='url(#g)' stroke-width='3'/>" +
+        "<circle cx='80' cy='80' r='62' fill='none' stroke='rgba(212,175,55,0.28)' stroke-width='1.5'/>" +
+        "<text x='80' y='94' text-anchor='middle' fill='url(#g)' font-family='Outfit,sans-serif' font-weight='900' font-size='44' letter-spacing='3'>XEID</text>" +
+        "</svg>"
+      );
+    };
+
+    window.xeidBadgeFallback = function (img, tier) {
+      if (img.dataset.fbDone) return;
+      img.dataset.fbDone = "1";
+      img.src = "data:image/svg+xml;utf8," + encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'>" +
+        "<defs><linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#fff2b2'/><stop offset='50%' stop-color='#d4af37'/><stop offset='100%' stop-color='#8f6b18'/></linearGradient></defs>" +
+        "<path d='M40 6 L68 18 V40 C68 57 55 68 40 74 C25 68 12 57 12 40 V18 Z' fill='#151109' stroke='url(#b)' stroke-width='4'/>" +
+        "<text x='40' y='47' text-anchor='middle' fill='#f7e49e' font-family='Outfit,sans-serif' font-weight='900' font-size='21'>" + tier + "</text>" +
+        "</svg>"
+      );
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: rgba(14, 14, 18, 0.84);
+      --surface-2: rgba(22, 21, 26, 0.9);
+      --border: rgba(212, 175, 55, 0.18);
+      --border-strong: rgba(212, 175, 55, 0.48);
+      --gold: #d4af37;
+      --gold-light: #f7e49e;
+      --gold-dark: #9a7720;
+      --gold-glow: rgba(212, 175, 55, 0.36);
+      --kick: #53fc18;
+      --text: #f5f2eb;
+      --muted: #9e988a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', 'Outfit', sans-serif; }
+    html[lang="en"] * { font-family: 'Outfit', 'Cairo', sans-serif; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(180deg, rgba(5, 5, 6, 0.42) 0%, rgba(5, 5, 6, 0.78) 55%, rgba(5, 5, 6, 0.96) 100%),
+        url('Gemini_Generated_Image_9f18h09f18h09f18.jpeg');
+      background-size: cover;
+      background-position: center top;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    body.loading-lock { overflow: hidden; }
+
+    /* ================= شاشة الدخول والتحميل السريع (Preloader UI) ================= */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: radial-gradient(circle at 50% 42%, #171208 0%, #050506 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.35rem;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+    }
+
+    .preloader.fade-out {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-ring-wrap {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(from 0deg, var(--gold-light), var(--gold), transparent 45%, var(--gold-dark), var(--gold-light));
+      animation: spinSlow 1.4s linear infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    .loader-core {
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #080706;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: 0 0 38px rgba(212, 175, 55, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loader-core img { width: 100%; height: 100%; object-fit: cover; }
+
+    .loader-progress {
+      width: 220px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .loader-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold));
+      box-shadow: 0 0 14px var(--gold-glow);
+      animation: loadFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .loader-caption {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 3.5px;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes loadFill { from { width: 0%; } to { width: 100%; } }
+
+    /* ================= إضاءة وشبكة حديثة فوق الخلفية ================= */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(212, 175, 55, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.032) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 82%);
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.16;
+    }
+
+    .orb-1 { width: 420px; height: 420px; top: -120px; right: -80px; background: var(--gold); }
+    .orb-2 { width: 380px; height: 380px; bottom: 10%; left: -120px; background: #9a7720; }
+
+    /* شريط التقدم الذهبي */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold));
+      box-shadow: 0 0 14px var(--gold-glow);
+      z-index: 9999;
+      transition: width 0.08s linear;
+    }
+
+    /* ================= Navbar ================= */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(6, 6, 8, 0.78);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s ease, box-shadow 0.3s ease, padding 0.3s ease;
+    }
+
+    nav.scrolled {
+      background: rgba(5, 5, 7, 0.94);
+      border-bottom-color: var(--border-strong);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+    }
+
+    .nav-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0.8rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nav-right, .nav-left { display: flex; align-items: center; gap: 0.85rem; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 1.28rem;
+      letter-spacing: 1.8px;
+    }
+
+    .brand-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 14px var(--gold-glow);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #080706;
+    }
+
+    .brand-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #d6cfb9;
+      background: rgba(212, 175, 55, 0.06);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.3); }
+    }
+
+    .nav-links { display: flex; gap: 0.35rem; list-style: none; }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    .lang-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.88rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .lang-btn:hover { border-color: var(--gold); color: var(--gold-light); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      color: #080705;
+      padding: 0.62rem 1.35rem;
+      border-radius: 999px;
+      font-weight: 900;
+      text-decoration: none;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+    }
+
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 0 34px var(--gold-glow); filter: brightness(1.06); }
+
+    .btn-outline {
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-light);
+      border: 1px solid var(--border-strong);
+      padding: 0.62rem 1.35rem;
+      border-radius: 999px;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: 0.2s;
+    }
+
+    .btn-outline:hover { background: rgba(212, 175, 55, 0.18); transform: translateY(-2px); }
+
+    /* ================= شريط التنقل العائم عند النزول (Floating Scroll UI) ================= */
+    .floating-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 110px);
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(10, 10, 13, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.8), 0 0 28px rgba(212, 175, 55, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .floating-dock.visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .floating-dock a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .floating-dock a:hover { color: var(--gold-light); }
+    .floating-dock a.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #080705;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.35);
+    }
+
+    /* ================= Main & Hero ================= */
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 5.5rem 1rem 4.2rem;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--border-strong);
+      padding: 0.32rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-emblem-wrap {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      margin: 0 auto 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-emblem-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: conic-gradient(from 0deg, var(--gold-light), transparent 35%, var(--gold), transparent 72%, var(--gold-light));
+      animation: spinSlow 9s linear infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    .hero-emblem {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(145deg, var(--gold-light), var(--gold-dark), #18181b);
+      box-shadow: 0 0 52px rgba(212, 175, 55, 0.34);
+      overflow: hidden;
+    }
+
+    .hero-emblem img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #070709;
+      display: block;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5.1rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero h1 .gold-text {
+      background: linear-gradient(135deg, #fff5c8, var(--gold-light), var(--gold), var(--gold-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(212, 175, 55, 0.38));
+    }
+
+    .hero-divider {
+      width: 160px;
+      height: 1px;
+      margin: 1.2rem auto 1.4rem;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      position: relative;
+    }
+
+    .hero-divider::after {
+      content: "◆";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--gold-light);
+      font-size: 0.75rem;
+    }
+
+    .hero p { color: #b6b0a2; max-width: 600px; margin: 0 auto 2rem; font-size: 1.06rem; }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .hero-quick-socials {
+      display: flex;
+      justify-content: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-quick-socials a {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(14, 14, 18, 0.8);
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.22s;
+    }
+
+    .hero-quick-socials a svg { width: 19px; height: 19px; fill: currentColor; }
+    .hero-quick-socials a:hover {
+      border-color: var(--gold-light);
+      background: var(--gold);
+      color: #080705;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.28);
+    }
+
+    /* ================= Section Headers ================= */
+    .section { padding: 3.4rem 0; }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.95rem;
+      margin-bottom: 1.85rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .sec-title-wrap { display: flex; align-items: center; gap: 0.95rem; }
+
+    .sec-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--gold);
+    }
+
+    .sec-title h2 { font-size: 1.78rem; font-weight: 900; line-height: 1.2; }
+    .sec-title span { font-size: 0.84rem; color: var(--muted); display: block; }
+    .sec-en-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 2.6px;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    /* ================= 01 Social Arena ================= */
+    .social-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+
+    .social-card {
+      background-color: rgba(11, 10, 9, 0.88);
+      background-image:
+        radial-gradient(rgba(212, 175, 55, 0.11) 1px, transparent 1px),
+        linear-gradient(155deg, rgba(212, 175, 55, 0.06), rgba(8, 7, 5, 0.96) 65%);
+      background-size: 14px 14px, 100% 100%;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 24px;
+      padding: 1.5rem 1.6rem;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      backdrop-filter: blur(12px);
+      transition: transform 0.24s, border-color 0.24s, box-shadow 0.24s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .social-card::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 14%;
+      right: 14%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+      opacity: 0.65;
+    }
+
+    .social-card.featured {
+      grid-column: span 2;
+      border: 1.5px solid rgba(247, 228, 158, 0.68);
+      box-shadow: 0 0 36px rgba(212, 175, 55, 0.14), inset 0 0 24px rgba(212, 175, 55, 0.06);
+    }
+
+    .social-card:hover {
+      border-color: var(--gold-light);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 28px rgba(212, 175, 55, 0.22);
+    }
+
+    .social-main { display: flex; align-items: center; gap: 1.15rem; position: relative; z-index: 2; flex: 1; min-width: 0; }
+    .social-icon-wrap { position: relative; flex-shrink: 0; }
+
+    .social-icon-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.16), rgba(14, 12, 9, 0.96));
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
+    }
+
+    .social-card.featured .social-icon-box { width: 72px; height: 72px; }
+    .social-icon-box svg { width: 29px; height: 29px; fill: currentColor; }
+    .social-card.featured .social-icon-box svg { width: 34px; height: 34px; }
+
+    .icon-node {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #0b0a08;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-node::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      box-shadow: 0 0 6px var(--gold);
+    }
+
+    .social-content { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+    .social-meta-top { display: flex; align-items: center; gap: 0.5rem; font-family: 'Outfit', sans-serif; font-size: 0.72rem; font-weight: 800; color: #c7ba97; letter-spacing: 1.4px; }
+    .meta-diamond { color: var(--gold); font-size: 0.55rem; }
+
+    .badge-primary {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #080705;
+      padding: 0.14rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .social-card h3 { font-size: 1.25rem; font-weight: 900; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .social-card.featured h3 { font-size: 1.65rem; }
+    .social-bottom-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+    .social-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #f5f2eb;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .social-count-pill svg { width: 12px; height: 12px; fill: var(--gold-light); }
+    .social-sub { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    .social-action { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; flex-shrink: 0; position: relative; z-index: 2; }
+    .arrow-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(212, 175, 55, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
+      font-size: 1.05rem;
+      transition: 0.22s;
+    }
+
+    .social-action span { font-size: 0.74rem; font-weight: 700; color: var(--muted); transition: 0.2s; }
+    .social-card:hover .arrow-circle { background: var(--gold); color: #080705; transform: scale(1.06); }
+    .social-card:hover .social-action span { color: var(--gold-light); }
+
+    /* ================= Live Stream Theater ================= */
+    .theater-frame {
+      background: linear-gradient(180deg, rgba(20, 18, 14, 0.92), rgba(8, 8, 10, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 1rem;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.8), 0 0 38px rgba(212, 175, 55, 0.1);
+    }
+
+    .theater-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.2rem 0.5rem 0.85rem;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .theater-info { display: flex; align-items: center; gap: 0.65rem; font-size: 0.85rem; font-weight: 800; color: var(--gold-light); }
+    .theater-badge {
+      background: rgba(83, 252, 24, 0.12);
+      border: 1px solid rgba(83, 252, 24, 0.45);
+      color: var(--kick);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #060608;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.24);
+    }
+
+    .player-wrapper iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+
+    /* ================= 02 Community HQ ================= */
+    .hq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+
+    .hq-card {
+      background: linear-gradient(180deg, rgba(19, 17, 22, 0.94) 0%, rgba(9, 9, 12, 0.98) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: 0.25s;
+    }
+
+    .hq-card.hq-yt { background: linear-gradient(180deg, rgba(27, 17, 10, 0.94) 0%, rgba(12, 9, 7, 0.98) 100%); }
+    .hq-card.hq-x { background: linear-gradient(180deg, rgba(15, 17, 26, 0.94) 0%, rgba(8, 9, 14, 0.98) 100%); }
+    .hq-card:hover { border-color: var(--gold-light); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78), 0 0 30px rgba(212, 175, 55, 0.16); }
+
+    .hq-cover {
+      position: relative;
+      height: 160px;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 30%, rgba(212, 175, 55, 0.3), #0c0a08 75%);
+    }
+
+    .hq-cover img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.75) contrast(1.06); transition: transform 0.4s ease; }
+    .hq-card:hover .hq-cover img { transform: scale(1.04); }
+    .hq-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 5, 6, 0.15) 0%, rgba(12, 10, 8, 0.97) 100%); }
+
+    .hq-cover-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(5, 5, 6, 0.75);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 10px;
+      padding: 0.28rem 0.75rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--text);
+    }
+
+    .hq-cover-pill { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #080705; padding: 0.12rem 0.55rem; border-radius: 999px; font-size: 0.68rem; font-weight: 900; }
+
+    .hq-profile-bar { position: relative; z-index: 3; margin-top: -42px; padding: 0 1.5rem 1rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+    .hq-profile-main { display: flex; align-items: center; gap: 0.95rem; }
+    .hq-avatar-wrap { position: relative; width: 72px; height: 72px; flex-shrink: 0; }
+
+    .hq-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: #080706;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(212, 175, 55, 0.25);
+      display: block;
+    }
+
+    .hq-avatar-status {
+      position: absolute;
+      bottom: -4px;
+      left: -4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #080705;
+      border: 2.5px solid #0c0a08;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 900;
+    }
+
+    .hq-avatar-status.online-dot { width: 18px; height: 18px; background: #22c55e; box-shadow: 0 0 10px rgba(34, 197, 94, 0.65); }
+    .hq-profile-text h3 { font-size: 1.32rem; font-weight: 900; color: #ffffff; line-height: 1.2; }
+    .hq-profile-text h3 span { color: var(--gold-light); }
+    .hq-profile-text p { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+    .hq-stat-box { text-align: left; flex-shrink: 0; }
+    .hq-stat-val { font-family: 'Outfit', sans-serif; font-size: 1.75rem; font-weight: 900; color: #ffffff; line-height: 1; }
+    .hq-stat-lbl { font-size: 0.76rem; font-weight: 800; color: var(--gold-light); display: block; margin-top: 0.2rem; }
+
+    .goal-progress { margin: 0 1.5rem 0.65rem; background: rgba(255, 255, 255, 0.06); height: 6px; border-radius: 999px; overflow: hidden; }
+    .goal-progress-fill { width: 82%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); box-shadow: 0 0 12px var(--gold-glow); }
+
+    .hq-body { padding: 0.4rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 0.95rem; flex: 1; justify-content: space-between; }
+    .hq-mini-label { font-family: 'Outfit', sans-serif; font-size: 0.7rem; font-weight: 800; letter-spacing: 1.8px; color: var(--muted); text-transform: uppercase; }
+
+    .hq-feature-box {
+      background: rgba(212, 175, 55, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      border-radius: 15px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: 0.2s;
+    }
+    .hq-feature-box:hover { border-color: var(--gold-light); background: rgba(212, 175, 55, 0.12); }
+    .hq-feature-tag { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #080705; font-family: 'Outfit', sans-serif; font-size: 0.72rem; font-weight: 900; padding: 0.28rem 0.65rem; border-radius: 8px; flex-shrink: 0; }
+
+    .hq-video-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: 0.2s;
+    }
+    .hq-video-card:hover { border-color: var(--gold); background: rgba(212, 175, 55, 0.08); }
+    .hq-vid-thumb { position: relative; width: 118px; height: 68px; border-radius: 10px; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(212, 175, 55, 0.28); background: #0a0a0c; }
+    .hq-vid-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .hq-vid-play { position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; border-radius: 50%; background: rgba(5, 5, 6, 0.8); border: 1px solid var(--gold-light); color: var(--gold-light); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; }
+    .hq-vid-info { flex: 1; min-width: 0; }
+    .hq-vid-latest { font-family: 'Outfit', sans-serif; font-size: 0.66rem; font-weight: 800; color: var(--gold-light); letter-spacing: 1px; display: block; margin-bottom: 0.15rem; }
+    .hq-vid-info h4 { font-size: 0.9rem; font-weight: 800; line-height: 1.35; color: #ffffff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .hq-row-x { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1rem 1.15rem; display: flex; align-items: center; justify-content: space-between; gap: 0.9rem; }
+    .hq-row-x-left { display: flex; align-items: center; gap: 0.85rem; }
+    .hq-row-icon { width: 44px; height: 44px; border-radius: 13px; background: rgba(212, 175, 55, 0.09); border: 1px solid rgba(212, 175, 55, 0.3); color: var(--gold-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .hq-row-icon svg { width: 20px; height: 20px; fill: currentColor; }
+    .hq-row-x strong { display: block; font-size: 0.94rem; color: #ffffff; }
+    .hq-row-x span { font-size: 0.78rem; color: var(--muted); }
+    .hq-pill-chip { font-family: 'Outfit', sans-serif; font-size: 0.72rem; font-weight: 800; color: var(--gold-light); background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.3); padding: 0.25rem 0.72rem; border-radius: 999px; white-space: nowrap; }
+    .hq-btn { width: 100%; border-radius: 14px; padding: 0.92rem; font-size: 0.96rem; margin-top: 0.3rem; }
+    .hq-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* ================= 03 Support ================= */
+    .support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.3rem; }
+    .support-card {
+      background: linear-gradient(155deg, rgba(212, 175, 55, 0.11), rgba(11, 11, 15, 0.96) 58%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 1.7rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.3rem;
+      transition: 0.24s;
+      backdrop-filter: blur(12px);
+    }
+    .support-card:hover { border-color: var(--gold-light); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72), 0 0 28px rgba(212, 175, 55, 0.18); }
+    .support-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.85rem; }
+    .support-icon { width: 52px; height: 52px; border-radius: 15px; background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.38); display: flex; align-items: center; justify-content: center; color: var(--gold-light); }
+    .support-icon svg { width: 24px; height: 24px; fill: currentColor; }
+    .live-chip { font-family: 'Outfit', sans-serif; font-size: 0.7rem; font-weight: 900; color: var(--gold-light); border: 1px solid var(--border-strong); padding: 0.22rem 0.65rem; border-radius: 999px; background: rgba(212, 175, 55, 0.08); }
+    .support-card h3 { font-size: 1.48rem; font-weight: 900; margin-bottom: 0.25rem; }
+    .support-card p { color: var(--muted); font-size: 0.9rem; }
+    .support-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.95rem; }
+    .support-pills span { font-size: 0.76rem; font-weight: 700; color: var(--gold-light); background: rgba(212, 175, 55, 0.08); border: 1px solid var(--border); padding: 0.25rem 0.68rem; border-radius: 999px; }
+
+    /* ================= عداد Kick وشارات المشتركين ================= */
+    .kick-counter-bar {
+      position: relative;
+      background: linear-gradient(135deg, rgba(18, 15, 10, 0.96), rgba(9, 8, 7, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 28px;
+      padding: 2rem 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      overflow: hidden;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75), 0 0 34px rgba(212, 175, 55, 0.08);
+    }
+    .kick-counter-bar::before { content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 2px; background: linear-gradient(90deg, transparent, rgba(247, 228, 158, 0.8), transparent); }
+    .kc-right { display: flex; align-items: center; gap: 1.4rem; }
+    .kick-k-box { width: 92px; height: 92px; border-radius: 22px; background: linear-gradient(180deg, #f7e49e 0%, #c9a24b 55%, #8f6c22 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 34px rgba(212, 175, 55, 0.38); }
+    .kick-k-box svg { width: 44px; height: 44px; fill: #070604; }
+    .kc-stats { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+    .kc-meta { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; font-weight: 800; color: #c9be9e; }
+    .kc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-light); box-shadow: 0 0 10px var(--gold); animation: pulse 1.8s infinite; }
+    .kc-number { font-family: 'Outfit', sans-serif; font-size: clamp(2.1rem, 4vw, 2.95rem); font-weight: 900; color: #ffffff; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .kc-sub-btn { margin-top: 0.45rem; padding: 0.5rem 1.45rem; font-size: 0.88rem; }
+    .kc-left { display: flex; flex-direction: column; gap: 0.9rem; }
+    .kc-badges-head { display: flex; align-items: center; justify-content: flex-end; gap: 0.65rem; font-size: 0.85rem; font-weight: 800; color: #9c9586; }
+    .kc-count-circle { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(212, 175, 55, 0.1); color: var(--gold-light); font-family: 'Outfit', sans-serif; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .badges-row { display: flex; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; }
+    .sub-badge-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+    .sub-badge-item { width: 72px; height: 72px; padding: 0.5rem; border-radius: 18px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(10, 9, 8, 0.92)); border: 1px solid rgba(212, 175, 55, 0.24); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.22s; }
+    .sub-badge-item:hover { border-color: var(--gold-light); transform: translateY(-5px); box-shadow: 0 10px 24px rgba(212, 175, 55, 0.25); }
+    .sub-badge-img { width: 52px; height: 46px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7)); transition: transform 0.2s; }
+    .sub-badge-item:hover .sub-badge-img { transform: scale(1.12); }
+    .sub-badge-lbl { font-family: 'Outfit', sans-serif; font-size: 0.75rem; font-weight: 800; color: var(--muted); padding-bottom: 0.25rem; border-bottom: 1.5px solid rgba(255, 255, 255, 0.12); min-width: 28px; text-align: center; transition: 0.2s; }
+    .sub-badge-wrap:hover .sub-badge-lbl { color: var(--gold-light); border-color: var(--gold); }
+
+    /* ================= 04 XEID SUBWAY GAME ================= */
+    .game-shell { position: relative; width: 100%; height: min(670px, 84vh); background: #060609; border: 1.5px solid var(--border-strong); border-radius: 26px; overflow: hidden; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9), 0 0 42px rgba(212, 175, 55, 0.14); user-select: none; -webkit-user-select: none; direction: rtl; }
+    .game-shell:fullscreen { border-radius: 0; height: 100vh; max-width: 100vw; border: none; }
+    canvas#gameCanvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    canvas#gameCanvas:active { cursor: grabbing; }
+    .game-shell .hud { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; gap: 0.5rem; }
+    .game-shell .hud-col { display: flex; flex-direction: column; gap: 0.45rem; }
+    .game-shell .hud-row { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
+    .game-shell .hud-pill { background: rgba(8, 8, 12, 0.84); backdrop-filter: blur(10px); border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 999px; padding: 0.34rem 0.88rem; display: inline-flex; align-items: center; gap: 0.42rem; font-family: 'Outfit', 'Cairo', sans-serif; font-weight: 900; font-size: 0.92rem; color: var(--text); }
+    .game-shell .hud-pill.score-pill { border-color: var(--gold-light); background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(8, 8, 12, 0.9)); font-size: 1rem; }
+    .game-shell .hud-pill span.gold { color: var(--gold-light); }
+    .game-shell .hud-pill span.mult { background: var(--gold); color: #080705; font-size: 0.72rem; padding: 0.08rem 0.45rem; border-radius: 999px; margin-right: 0.2rem; }
+    .game-shell .power-bar { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .game-shell .power-chip { background: rgba(10, 10, 14, 0.88); border: 1px solid var(--gold-light); color: var(--gold-light); font-size: 0.74rem; font-weight: 800; padding: 0.22rem 0.7rem; border-radius: 999px; display: none; align-items: center; gap: 0.35rem; }
+    .game-shell .power-chip.active { display: inline-flex; }
+    .game-shell .power-chip.cyan { border-color: #38bdf8; color: #7dd3fc; }
+    .game-shell .power-chip.orange { border-color: #fb923c; color: #fed7aa; }
+    .game-shell .power-chip.green { border-color: #4ade80; color: #bbf7d0; }
+    .game-shell .hud-btn { pointer-events: auto; background: rgba(8, 8, 12, 0.86); border: 1px solid rgba(212, 175, 55, 0.48); color: var(--gold-light); height: 38px; padding: 0 0.85rem; border-radius: 999px; cursor: pointer; font-size: 0.84rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; transition: 0.18s; }
+    .game-shell .hud-btn:hover:not(:disabled) { background: var(--gold); color: #080705; }
+    .game-shell .hud-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .game-shell .hud-btn.icon-only { width: 38px; padding: 0; }
+    .game-shell .overlay { position: absolute; inset: 0; background: radial-gradient(circle at 50% 20%, rgba(212, 175, 55, 0.16), rgba(5, 5, 7, 0.94) 72%); backdrop-filter: blur(11px); z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.2rem; text-align: center; transition: opacity 0.28s ease; }
+    .game-shell .overlay.hidden { opacity: 0; pointer-events: none; }
+    .game-shell .badge-top { font-family: 'Outfit', sans-serif; font-size: 0.72rem; font-weight: 900; letter-spacing: 2px; color: var(--gold-light); background: rgba(212, 175, 55, 0.14); border: 1px solid var(--border-strong); padding: 0.24rem 0.9rem; border-radius: 999px; margin-bottom: 0.5rem; }
+    .game-shell .overlay h3 { font-size: clamp(1.6rem, 3.6vw, 2.45rem); font-weight: 900; margin-bottom: 0.25rem; line-height: 1.15; }
+    .game-shell .overlay h3 span { background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .game-shell .overlay p.sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 1rem; max-width: 560px; }
+    .game-shell .char-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; width: 100%; max-width: 750px; margin-bottom: 1.15rem; }
+    .game-shell .char-card { background: linear-gradient(160deg, #16161c, #0a0a0e); border: 1.5px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 0.75rem 0.5rem; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+    .game-shell .char-card:hover { transform: translateY(-4px); border-color: rgba(212, 175, 55, 0.6); }
+    .game-shell .char-card.selected { border-color: var(--gold-light); background: linear-gradient(160deg, rgba(212, 175, 55, 0.22), #0d0c09); box-shadow: 0 0 26px rgba(212, 175, 55, 0.32); transform: translateY(-4px); }
+    .game-shell .char-card canvas { width: 72px; height: 86px; }
+    .game-shell .char-name { font-family: 'Outfit', sans-serif; font-size: 0.84rem; font-weight: 800; color: #ffffff; }
+    .game-shell .char-role { font-size: 0.7rem; color: var(--gold-light); opacity: 0.9; }
+    .game-shell .btn-play { background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark)); color: #080705; border: none; padding: 0.82rem 2.6rem; border-radius: 999px; font-size: 1.04rem; font-weight: 900; cursor: pointer; box-shadow: 0 0 30px var(--gold-glow); transition: 0.18s; }
+    .game-shell .btn-play:hover:not(:disabled) { transform: translateY(-2px) scale(1.03); filter: brightness(1.08); }
+    .game-shell .btn-play:disabled { opacity: 0.42; cursor: not-allowed; }
+    .game-shell .btn-sec { background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border-strong); padding: 0.78rem 1.45rem; border-radius: 999px; font-size: 0.9rem; font-weight: 800; cursor: pointer; transition: 0.2s; }
+    .game-shell .btn-sec:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-light); }
+    .game-shell .btn-sec:disabled { opacity: 0.45; cursor: not-allowed; }
+    .game-shell .controls-hint { margin-top: 0.9rem; display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center; font-size: 0.74rem; color: var(--muted); }
+    .game-shell .controls-hint kbd { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(212, 175, 55, 0.35); color: var(--gold-light); padding: 0.08rem 0.42rem; border-radius: 6px; font-family: 'Outfit', sans-serif; font-weight: 800; }
+    .game-shell .gameover-stats { display: flex; gap: 0.9rem; margin: 0.9rem 0 1.3rem; flex-wrap: wrap; justify-content: center; }
+    .game-shell .go-box { background: rgba(255, 255, 255, 0.045); border: 1px solid var(--border-strong); border-radius: 16px; padding: 0.8rem 1.35rem; min-width: 118px; }
+    .game-shell .go-box strong { display: block; font-family: 'Outfit', sans-serif; font-size: 1.55rem; color: var(--gold-light); }
+    .game-shell .go-box span { font-size: 0.76rem; color: var(--muted); }
+    .game-shell .go-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; }
+
+    /* ================= 05 Archive & Footer ================= */
+    .media-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; }
+    .media-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.15rem; }
+    .media-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; text-decoration: none; color: var(--text); transition: 0.24s; display: block; backdrop-filter: blur(10px); }
+    .media-card:hover { border-color: var(--gold-light); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 22px rgba(212, 175, 55, 0.14); }
+    .media-thumb { position: relative; height: 170px; background: radial-gradient(circle at center, rgba(212, 175, 55, 0.18), #0a0a0d 75%); display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border); }
+    .play-circle { width: 50px; height: 50px; border-radius: 50%; background: rgba(5, 5, 6, 0.8); border: 1.5px solid var(--gold); color: var(--gold-light); display: flex; align-items: center; justify-content: center; font-size: 1rem; box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); transition: 0.22s; }
+    .media-card:hover .play-circle { background: var(--gold); color: #080705; transform: scale(1.1); }
+    .thumb-pill { position: absolute; font-size: 0.72rem; font-weight: 800; background: rgba(5, 5, 6, 0.86); border: 1px solid var(--border); color: var(--text); padding: 0.2rem 0.58rem; border-radius: 8px; }
+    .pill-tl { top: 10px; left: 10px; } .pill-tr { top: 10px; right: 10px; background: var(--gold); color: #080705; border: none; }
+    .pill-bl { bottom: 10px; left: 10px; color: var(--gold-light); } .pill-br { bottom: 10px; right: 10px; }
+    .media-body { padding: 1rem 1.2rem; }
+    .media-body h4 { font-size: 1rem; font-weight: 800; margin-bottom: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .media-body p { font-size: 0.8rem; color: var(--muted); }
+
+    .report-box { background: linear-gradient(160deg, rgba(20, 19, 25, 0.94), rgba(8, 8, 11, 0.98)); border: 1px solid var(--border-strong); border-radius: 24px; padding: 1.9rem; }
+    .report-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.75rem; align-items: center; }
+    .hq-tag { color: var(--gold-light); font-size: 0.82rem; font-weight: 800; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin: 1.25rem 0; }
+    .stat-card { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 15px; padding: 1rem; text-align: center; }
+    .stat-card strong { display: block; font-size: 1.35rem; font-weight: 900; color: var(--gold-light); }
+    .stat-card span { font-size: 0.78rem; color: var(--muted); }
+    .pulse-bars { display: flex; gap: 0.75rem; align-items: flex-end; height: 75px; margin-top: 0.8rem; }
+    .p-bar { flex: 1; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02)); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .p-bar.active { background: linear-gradient(180deg, var(--gold-light), rgba(212, 175, 55, 0.12)); border-color: var(--gold); box-shadow: 0 0 18px rgba(212, 175, 55, 0.25); }
+
+    footer { position: relative; z-index: 2; margin-top: 4.5rem; border-top: 1px solid var(--border); background: linear-gradient(180deg, rgba(8, 8, 11, 0.92), rgba(4, 4, 5, 0.99)); padding: 3.8rem 1.5rem 5.2rem; text-align: center; overflow: hidden; }
+    .footer-watermark { font-family: 'Outfit', sans-serif; font-size: clamp(3.8rem, 13vw, 7.5rem); font-weight: 900; letter-spacing: 10px; color: transparent; -webkit-text-stroke: 1px rgba(212, 175, 55, 0.14); line-height: 1; margin-bottom: -1.6rem; user-select: none; }
+    .footer-socials { display: flex; justify-content: center; gap: 0.9rem; margin-bottom: 1.6rem; position: relative; z-index: 2; }
+    .footer-socials a { width: 48px; height: 48px; border-radius: 15px; background: var(--surface-2); border: 1px solid var(--border); color: var(--gold-light); text-decoration: none; display: flex; align-items: center; justify-content: center; transition: 0.22s; }
+    .footer-socials a svg { width: 21px; height: 21px; fill: currentColor; }
+    .footer-socials a:hover { border-color: var(--gold-light); background: var(--gold); color: #080705; transform: translateY(-4px); box-shadow: 0 8px 22px rgba(212, 175, 55, 0.3); }
+    footer p { color: var(--muted); font-size: 0.85rem; }
+
+    /* ================= UI Animations ================= */
+    .ripple-target { position: relative; overflow: hidden; }
+    .gold-ripple { position: absolute; border-radius: 50%; transform: scale(0); background: radial-gradient(circle, rgba(247, 228, 158, 0.55) 0%, rgba(212, 175, 55, 0.15) 60%, transparent 100%); pointer-events: none; animation: rippleAnim 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+    .spotlight-card { position: relative; overflow: hidden; transform-style: preserve-3d; will-change: transform; }
+    .spotlight-card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(212, 175, 55, 0.16), transparent 65%); opacity: 0; transition: opacity 0.25s ease; pointer-events: none; z-index: 1; }
+    .spotlight-card:hover::before { opacity: 1; }
+
+    .reveal { opacity: 0; transform: translateY(32px) scale(0.985); transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+    .back-to-top { position: fixed; bottom: 22px; left: 22px; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-light), var(--gold-dark)); color: #080705; border: none; font-size: 1.2rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px var(--gold-glow); opacity: 0; transform: translateY(16px) scale(0.9); pointer-events: none; transition: 0.25s; z-index: 999; }
+    .back-to-top.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .back-to-top:hover { transform: translateY(-3px) scale(1.06); }
+
+    @media (max-width: 1020px) {
+      .social-grid, .hq-grid { grid-template-columns: 1fr; }
+      .social-card.featured { grid-column: span 1; }
+      .report-grid { grid-template-columns: 1fr; }
+      .nav-links, .status-pill { display: none; }
+      .kick-counter-bar { padding: 1.5rem; justify-content: center; }
+      .kc-badges-head { justify-content: center; }
+      .badges-row { justify-content: center; }
+      .floating-dock { max-width: 94vw; overflow-x: auto; }
+    }
+
+    @media (max-width: 680px) {
+      .game-shell { height: min(600px, 82vh); }
+      .game-shell .char-grid { grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
+      .game-shell .char-card canvas { width: 54px; height: 64px; }
+    }
+  </style>
+</head>
+<body class="loading-lock">
+
+  <!-- شاشة الدخول والتحميل السريع (Preloader UI) -->
+  <div class="preloader" id="preloader">
+    <div class="loader-ring-wrap">
+      <div class="loader-ring"></div>
+      <div class="loader-core">
+        <img src="09235cec-e5d4-461c-a0be-a301b463441c-fullsize.webp" alt="XEID" onerror="xeidLogoFallback(this)">
+      </div>
+    </div>
+    <div class="loader-progress"><div class="loader-progress-fill"></div></div>
+    <div class="loader-caption">XEID OFFICIAL HUB</div>
+  </div>
+
+  <!-- الإضاءة والشبكة الخلفية -->
+  <div class="ambient-layer">
+    <div class="ambient-grid"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <!-- شريط التقدم الذهبي -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Navbar -->
+  <nav id="mainNav">
+    <div class="nav-container">
+      <div class="nav-right">
+        <a href="#top" class="brand">
+          <span class="brand-avatar">
+            <img src="09235cec-e5d4-461c-a0be-a301b463441c-fullsize.webp" alt="XEID" onerror="xeidLogoFallback(this)">
+          </span>
+          XEID
+        </a>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span data-i18n="nav_status">XEID LIVE SYSTEM</span>
+        </div>
+      </div>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#top" data-i18n="nav_home">الرئيسية</a></li>
+        <li><a href="#social" data-i18n="nav_social">ساحة التواصل</a></li>
+        <li><a href="#stream" data-i18n="nav_stream">مسرح البث</a></li>
+        <li><a href="#hq" data-i18n="nav_hq">مقر المجتمع</a></li>
+        <li><a href="#support" data-i18n="nav_support">دعم القناة</a></li>
+        <li><a href="#game" data-i18n="nav_game">لعبة XEID</a></li>
+        <li><a href="#archive" data-i18n="nav_archive">الأرشيف</a></li>
+      </ul>
+
+      <div class="nav-left">
+        <button id="langToggle" class="lang-btn">EN</button>
+        <a href="https://kick.com/xeid" target="_blank" rel="noopener noreferrer" class="btn-gold" data-i18n="nav_watch">شاهد البث ←</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- شريط التنقل العائم عند النزول بالسكرول -->
+  <div class="floating-dock" id="floatingDock">
+    <a href="#top" data-i18n="nav_home">الرئيسية</a>
+    <a href="#social" data-i18n="nav_social">ساحة التواصل</a>
+    <a href="#stream" data-i18n="nav_stream">مسرح البث</a>
+    <a href="#hq" data-i18n="nav_hq">مقر المجتمع</a>
+    <a href="#support" data-i18n="nav_support">دعم القناة</a>
+    <a href="#game" data-i18n="nav_game">لعبة XEID</a>
+    <a href="#archive" data-i18n="nav_archive">الأرشيف</a>
+  </div>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">◆ OFFICIAL COMMUNITY HUB ◆</div>
+
+      <div class="hero-emblem-wrap">
+        <div class="hero-emblem-ring"></div>
+        <div class="hero-emblem">
+          <img src="09235cec-e5d4-461c-a0be-a301b463441c-fullsize.webp" alt="XEID" onerror="xeidLogoFallback(this)">
+        </div>
+      </div>
+
+      <h1><span class="gold-text">XEID</span> • <span data-i18n="hero_ar_name">عيد</span></h1>
+      <div class="hero-divider"></div>
+      <p data-i18n="hero_desc">
+        المقر الرسمي لمجتمع XEID — بثوث مباشرة على كيك، مقاطع حصرية، لعبة الهروب الكبير، وتواصل مباشر مع الفرقة في مكان واحد.
+      </p>
+
+      <div class="hero-actions">
+        <a href="https://kick.com/xeid" target="_blank" rel="noopener noreferrer" class="btn-gold" data-i18n="hero_cta">شاهد البث المباشر الآن ←</a>
+        <a href="#game" class="btn-outline" data-i18n="hero_play">🎮 العب XEID Subway</a>
+      </div>
+
+      <div class="hero-quick-socials">
+        <a href="https://kick.com/xeid" target="_blank" rel="noopener noreferrer" title="Kick"><svg viewBox="0 0 24 24"><path d="M4 3h5v6.5L14.5 3H20l-6.8 8.2L20.5 21h-5.6L9 13.5V21H4V3z"/></svg></a>
+        <a href="https://www.youtube.com/@xEiD" target="_blank" rel="noopener noreferrer" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a>
+        <a href="https://x.com/2ennd" target="_blank" rel="noopener noreferrer" title="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="https://www.whatsapp.com/channel/0029Vaf19BkLtOjGHiZtuO2X" target="_blank" rel="noopener noreferrer" title="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.85L2 22l5.3-1.39A9.9 9.9 0 1 0 12.04 2zm5.77 14.08c-.24.68-1.42 1.3-1.96 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.77 1.27 1.65 2.05 1.14 1.01 2.1 1.33 2.39 1.48.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.08.12.08.7-.16 1.38z"/></svg></a>
+        <a href="https://www.snapchat.com/@x2end" target="_blank" rel="noopener noreferrer" title="Snapchat"><svg viewBox="0 0 24 24"><path d="M12.2 2c3.1 0 5.3 2.2 5.3 5.5 0 .7-.1 1.6-.2 2.4.4.2.9.2 1.2.1.3-.1.6-.1.8.1.3.2.4.6.2.9-.3.5-1 .8-1.7 1-.2.1-.3.3-.2.5.4 1.3 1.4 2.4 2.8 2.9.3.1.5.4.5.7 0 .5-.5.8-1.4 1-.3.1-.5.2-.6.5-.1.4-.2.8-.6 1-.3.1-.6.1-1 0-.7-.1-1.3-.2-2 .1-.7.3-1.4 1.1-2.9 1.1h-.4c-1.5 0-2.2-.8-2.9-1.1-.7-.3-1.3-.2-2-.1-.4.1-.7.1-1 0-.4-.2-.5-.6-.6-1-.1-.3-.3-.4-.6-.5-.9-.2-1.4-.5-1.4-1 0-.3.2-.6.5-.7 1.4-.5 2.4-1.6 2.8-2.9.1-.2 0-.4-.2-.5-.7-.2-1.4-.5-1.7-1-.2-.3-.1-.7.2-.9.2-.2.5-.2.8-.1.3.1.8.1 1.2-.1-.1-.8-.2-1.7-.2-2.4C6.9 4.2 9.1 2 12.2 2z"/></svg></a>
+      </div>
+    </section>
+
+    <!-- 01 Social Arena -->
+    <section id="social" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-num">01</div>
+          <div class="sec-title">
+            <h2 data-i18n="sec1_title">ساحة التواصل</h2>
+            <span data-i18n="sec1_sub">كل المنصات في مكان واحد.</span>
+          </div>
+        </div>
+        <div class="sec-en-label">SOCIAL ARENA</div>
+      </div>
+
+      <div class="social-grid">
+        <a href="https://kick.com/xeid" target="_blank" rel="noopener noreferrer" class="social-card featured">
+          <div class="social-main">
+            <div class="social-icon-wrap"><span class="icon-node"></span><div class="social-icon-box"><svg viewBox="0 0 24 24"><path d="M4 3h5v6.5L14.5 3H20l-6.8 8.2L20.5 21h-5.6L9 13.5V21H4V3z"/></svg></div></div>
+            <div class="social-content">
+              <div class="social-meta-top">KICK <span class="meta-diamond">◆</span> <span class="badge-primary" data-i18n="badge_main">★ الأساسية</span></div>
+              <h3>XEID</h3>
+              <div class="social-bottom-row">
+                <span class="social-count-pill"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.33 0-8 2.17-8 5v2h16v-2c0-2.83-3.67-5-8-5z"/></svg><span id="kickFollowersCount">LIVE</span></span>
+                <span class="social-sub" data-i18n="sub_kick">البث الأساسي</span>
+              </div>
+            </div>
+          </div>
+          <div class="social-action"><div class="arrow-circle">←</div><span data-i18n="follow_lbl">تابع</span></div>
+        </a>
+
+        <a href="https://www.youtube.com/@xEiD" target="_blank" rel="noopener noreferrer" class="social-card">
+          <div class="social-main">
+            <div class="social-icon-wrap"><span class="icon-node"></span><div class="social-icon-box"><svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></div></div>
+            <div class="social-content">
+              <div class="social-meta-top">YOUTUBE <span class="meta-diamond">◆</span></div>
+              <h3>@xEiD</h3>
+              <div class="social-bottom-row"><span class="social-count-pill"><span>OFFICIAL</span></span><span class="social-sub" data-i18n="sub_yt">المقاطع</span></div>
+            </div>
+          </div>
+          <div class="social-action"><div class="arrow-circle">←</div><span data-i18n="follow_lbl">تابع</span></div>
+        </a>
+
+        <a href="https://x.com/2ennd" target="_blank" rel="noopener noreferrer" class="social-card">
+          <div class="social-main">
+            <div class="social-icon-wrap"><span class="icon-node"></span><div class="social-icon-box"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div></div>
+            <div class="social-content">
+              <div class="social-meta-top">X <span class="meta-diamond">◆</span></div>
+              <h3>@2ennd</h3>
+              <div class="social-bottom-row"><span class="social-count-pill"><span>NEWS</span></span><span class="social-sub" data-i18n="sub_x">الأخبار</span></div>
+            </div>
+          </div>
+          <div class="social-action"><div class="arrow-circle">←</div><span data-i18n="follow_lbl">تابع</span></div>
+        </a>
+
+        <a href="https://www.whatsapp.com/channel/0029Vaf19BkLtOjGHiZtuO2X" target="_blank" rel="noopener noreferrer" class="social-card">
+          <div class="social-main">
+            <div class="social-icon-wrap"><span class="icon-node"></span><div class="social-icon-box"><svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.85L2 22l5.3-1.39A9.9 9.9 0 1 0 12.04 2zm5.77 14.08c-.24.68-1.42 1.3-1.96 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.77 1.27 1.65 2.05 1.14 1.01 2.1 1.33 2.39 1.48.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.08.12.08.7-.16 1.38z"/></svg></div></div>
+            <div class="social-content">
+              <div class="social-meta-top">WHATSAPP <span class="meta-diamond">◆</span></div>
+              <h3>XEID • Live</h3>
+              <div class="social-bottom-row"><span class="social-count-pill"><span>ALERTS</span></span><span class="social-sub" data-i18n="sub_wa">تنبيهات البث</span></div>
+            </div>
+          </div>
+          <div class="social-action"><div class="arrow-circle">←</div><span data-i18n="follow_lbl">تابع</span></div>
+        </a>
+
+        <a href="https://www.snapchat.com/@x2end" target="_blank" rel="noopener noreferrer" class="social-card">
+          <div class="social-main">
+            <div class="social-icon-wrap"><span class="icon-node"></span><div class="social-icon-box"><svg viewBox="0 0 24 24"><path d="M12.2 2c3.1 0 5.3 2.2 5.3 5.5 0 .7-.1 1.6-.2 2.4.4.2.9.2 1.2.1.3-.1.6-.1.8.1.3.2.4.6.2.9-.3.5-1 .8-1.7 1-.2.1-.3.3-.2.5.4 1.3 1.4 2.4 2.8 2.9.3.1.5.4.5.7 0 .5-.5.8-1.4 1-.3.1-.5.2-.6.5-.1.4-.2.8-.6 1-.3.1-.6.1-1 0-.7-.1-1.3-.2-2 .1-.7.3-1.4 1.1-2.9 1.1h-.4c-1.5 0-2.2-.8-2.9-1.1-.7-.3-1.3-.2-2-.1-.4.1-.7.1-1 0-.4-.2-.5-.6-.6-1-.1-.3-.3-.4-.6-.5-.9-.2-1.4-.5-1.4-1 0-.3.2-.6.5-.7 1.4-.5 2.4-1.6 2.8-2.9.1-.2 0-.4-.2-.5-.7-.2-1.4-.5-1.7-1-.2-.3-.1-.7.2-.9.2-.2.5-.2.8-.1.3.1.8.1 1.2-.1-.1-.8-.2-1.7-.2-2.4C6.9 4.2 9.1 2 12.2 2z"/></svg></div></div>
+            <div class="social-content">
+              <div class="social-meta-top">SNAPCHAT <span class="meta-diamond">◆</span></div>
+              <h3>@x2end</h3>
+              <div class="social-bottom-row"><span class="social-count-pill"><span>DAILY</span></span><span class="social-sub" data-i18n="sub_snap">اليوميات</span></div>
+            </div>
+          </div>
+          <div class="social-action"><div class="arrow-circle">←</div><span data-i18n="follow_lbl">تابع</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Live Stream Theater -->
+    <section id="stream" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-title">
+            <h2 data-i18n="sec_stream_title">مسرح البث</h2>
+            <span data-i18n="sec_stream_sub">شاهد البث المباشر مباشرة من الموقع.</span>
+          </div>
+        </div>
+        <div class="sec-en-label">LIVE THEATER</div>
+      </div>
+      <div class="theater-frame">
+        <div class="theater-bar">
+          <div class="theater-info"><span class="theater-badge">KICK • LIVE</span><span>kick.com/xeid</span></div>
+          <a href="https://kick.com/xeid" target="_blank" rel="noopener noreferrer" class="lang-btn" style="text-decoration:none;" data-i18n="open_kick">فتح في Kick ←</a>
+        </div>
+        <div class="player-wrapper">
+          <iframe src="https://player.kick.com/xeid" allowfullscreen="true" title="XEID Kick Stream"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Community HQ -->
+    <section id="hq" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-num">02</div>
+          <div class="sec-title">
+            <h2 data-i18n="sec2_title">مقر المجتمع</h2>
+            <span data-i18n="sec2_sub">قناة اليوتيوب وحساب تويتر الرسمي.</span>
+          </div>
+        </div>
+        <div class="sec-en-label">COMMUNITY HQ</div>
+      </div>
+
+      <div class="hq-grid">
+        <div class="hq-card hq-yt">
+          <div>
+            <div class="hq-cover">
+              <img src="Gemini_Generated_Image_9f18h09f18h09f18.jpeg" alt="XEID Banner" onerror="this.style.display='none'">
+              <div class="hq-cover-badge">YOUTUBE // OFFICIAL <span class="hq-cover-pill">XEID</span></div>
+            </div>
+            <div class="hq-profile-bar">
+              <div class="hq-profile-main">
+                <div class="hq-avatar-wrap">
+                  <img src="09235cec-e5d4-461c-a0be-a301b463441c-fullsize.webp" alt="XEID" class="hq-avatar" onerror="xeidLogoFallback(this)">
+                  <span class="hq-avatar-status">▶</span>
+                </div>
+                <div class="hq-profile-text"><h3>عيد <span>xEiD</span></h3><p data-i18n="hq_yt_sub">القناة الرسمية على يوتيوب • @xEiD</p></div>
+              </div>
+              <div class="hq-stat-box"><div class="hq-stat-val">100K</div><span class="hq-stat-lbl" data-i18n="hq_yt_goal">قربنا نوصل</span></div>
+            </div>
+            <div class="goal-progress"><div class="goal-progress-fill"></div></div>
+          </div>
+
+          <div class="hq-body">
+            <a href="https://www.youtube.com/watch?v=XeXT1i25XJA" target="_blank" rel="noopener noreferrer" class="hq-feature-box">
+              <div><strong style="display:block; font-size:0.9rem;">المنظمة الجديدة والتحالف معا المجهول 🔥</strong><span style="font-size:0.75rem; color:var(--muted);">185.7K مشاهدة • YouTube</span></div>
+              <span class="hq-feature-tag">TOP</span>
+            </a>
+
+            <div>
+              <div class="hq-mini-label">// LATEST TRANSMISSION</div>
+              <a href="https://www.youtube.com/watch?v=BnE_njEop5Q" target="_blank" rel="noopener noreferrer" class="hq-video-card" style="margin-top:0.45rem;">
+                <div class="hq-vid-thumb"><img src="https://i.ytimg.com/vi/BnE_njEop5Q/hqdefault.jpg" alt="أحدث فيديو"><span class="hq-vid-play">▶</span></div>
+                <div class="hq-vid-info"><span class="hq-vid-latest">• LATEST</span><h4>فلوق ( بالي ) وانصاب خوينا 🤯💔</h4></div>
+                <div class="arrow-circle" style="width:36px; height:36px; font-size:0.9rem;">←</div>
+              </a>
+            </div>
+
+            <a href="https://www.youtube.com/@xEiD" target="_blank" rel="noopener noreferrer" class="btn-gold hq-btn" data-i18n="hq_yt_btn">
+              <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+              <span>اشترك الآن ←</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hq-card hq-x">
+          <div>
+            <div class="hq-cover">
+              <img src="Gemini_Generated_Image_9f18h09f18h09f18.jpeg" alt="XEID X Banner" onerror="this.style.display='none'">
+              <div class="hq-cover-badge">X // <span class="hq-cover-pill">@2ennd</span></div>
+            </div>
+            <div class="hq-profile-bar">
+              <div class="hq-profile-main">
+                <div class="hq-avatar-wrap">
+                  <img src="09235cec-e5d4-461c-a0be-a301b463441c-fullsize.webp" alt="XEID" class="hq-avatar" onerror="xeidLogoFallback(this)">
+                  <span class="hq-avatar-status online-dot"></span>
+                </div>
+                <div class="hq-profile-text"><h3>XEID <span>@2ennd</span></h3><p data-i18n="hq_x_sub">حساب تويتر الرسمي • أخبار وتغريدات</p></div>
+              </div>
+              <div class="hq-stat-box"><div class="hq-stat-val">𝕏</div><span class="hq-stat-lbl" data-i18n="hq_x_live">نشط يومياً</span></div>
+            </div>
+          </div>
+
+          <div class="hq-body">
+            <div class="hq-mini-label">// OFFICIAL FEED</div>
+            <div class="hq-row-x">
+              <div class="hq-row-x-left">
+                <div class="hq-row-icon"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>
+                <div><strong data-i18n="hq_x_r1">تغريدات وأخبار البث</strong><span data-i18n="hq_x_r1_sub">مواعيد البثوث، التحديثات، والمشاركات اليومية</span></div>
+              </div>
+              <span class="hq-pill-chip">LIVE</span>
+            </div>
+            <div class="hq-row-x">
+              <div class="hq-row-x-left">
+                <div class="hq-row-icon"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
+                <div><strong data-i18n="hq_x_r2">تفاعل مباشر مع المجتمع</strong><span>TWEETS • NEWS • UPDATES</span></div>
+              </div>
+              <span class="hq-pill-chip">@2ennd</span>
+            </div>
+            <a href="https://x.com/2ennd" target="_blank" rel="noopener noreferrer" class="btn-gold hq-btn" data-i18n="hq_x_btn">
+              <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>تابعني على X ←</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Support -->
+    <section id="support" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-num">03</div>
+          <div class="sec-title"><h2 data-i18n="sec3_title">الدعم</h2><span data-i18n="sec3_sub">ادعم استمرار البث وتطوير المحتوى.</span></div>
+        </div>
+        <div class="sec-en-label">SUPPORT</div>
+      </div>
+
+      <div class="support-grid">
+        <div class="support-card">
+          <div>
+            <div class="support-top">
+              <div class="support-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9l-10-5v2l10 5 10-5V6l-10 5zm0 5l-10-5v2l10 5 10-5v-2l-10 5z"/></svg></div>
+              <span class="live-chip">LIVE • <span data-i18n="sl_top">ستريم لابس</span></span>
+            </div>
+            <h3>STREAMLABS</h3>
+            <p data-i18n="sl_desc">بطاقات بنكية • باي بال • تنبيه فوري على الشاشة</p>
+            <div class="support-pills"><span data-i18n="pill_instant">✓ تنبيه فوري</span><span data-i18n="pill_name">✓ اسمك على الشاشة</span></div>
+          </div>
+          <a href="https://streamlabs.com/xeid/tip" target="_blank" rel="noopener noreferrer" class="btn-gold hq-btn" data-i18n="sl_btn">ادعم عبر ستريم لابس ←</a>
+        </div>
+
+        <div class="support-card">
+          <div>
+            <div class="support-top">
+              <div class="support-icon"><svg viewBox="0 0 24 24"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm0 10c-2.76 0-5-2.24-5-5h2c0 1.66 1.34 3 3 3s3-1.34 3-3h2c0 2.76-2.24 5-5 5z"/></svg></div>
+              <span class="live-chip">LIVE • <span data-i18n="dk_top">دكان</span></span>
+            </div>
+            <h3>DOKAN</h3>
+            <p data-i18n="dk_desc">مدى • آبل باي • STC Pay • تنبيه فوري</p>
+            <div class="support-pills"><span data-i18n="pill_instant">✓ تنبيه فوري</span><span data-i18n="pill_name">✓ اسمك على الشاشة</span></div>
+          </div>
+          <a href="https://tip.dokan.sa/xEiD" target="_blank" rel="noopener noreferrer" class="btn-gold hq-btn" data-i18n="dk_btn">ادعم عبر دكان ←</a>
+        </div>
+
+        <div class="support-card">
+          <div>
+            <div class="support-top">
+              <div class="support-icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></div>
+              <span class="live-chip">LIVE • <span data-i18n="abn_top">دعم مباشر</span></span>
+            </div>
+            <h3>ABNPAY</h3>
+            <p data-i18n="abn_desc">دفع سريع وآمن بخيارات متعددة</p>
+            <div class="support-pills"><span data-i18n="pill_fast">✓ دفع سريع</span><span data-i18n="pill_secure">✓ آمن ومباشر</span></div>
+          </div>
+          <a href="https://abnpay.co/s/lpv2oK" target="_blank" rel="noopener noreferrer" class="btn-gold hq-btn" data-i18n="abn_btn">ادعم عبر AbnPay ←</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- عداد Kick وشارات المشتركين -->
+    <section class="section" style="padding-top: 1rem;">
+      <div class="kick-counter-bar">
+        <div class="kc-right">
+          <div class="kick-k-box"><svg viewBox="0 0 24 24"><path d="M4 3h5v6.5L14.5 3H20l-6.8 8.2L20.5 21h-5.6L9 13.5V21H4V3z"/></svg></div>
+          <div class="kc-stats">
+            <div class="kc-meta"><span class="kc-dot"></span><span data-i18n="kc_followers_lbl">متابع • KICK</span></div>
+            <div class="kc-number" id="kickCounterNumber">---</div>
+            <a href="https://kick.com/xeid" target="_blank" rel="noopener noreferrer" class="btn-gold kc-sub-btn" data-i18n="sub_bar_btn">اشترك الآن ←</a>
+          </div>
+        </div>
+        <div class="kc-left">
+          <div class="kc-badges-head"><span data-i18n="sub_badges_label">شارات المشتركين</span><span class="kc-count-circle">6</span></div>
+          <div class="badges-row">
+            <div class="sub-badge-wrap"><div class="sub-badge-item" title="1 month"><img src="original-fullsize (5).png" alt="1M" class="sub-badge-img" onerror="xeidBadgeFallback(this,'1M')"></div><span class="sub-badge-lbl">1M</span></div>
+            <div class="sub-badge-wrap"><div class="sub-badge-item" title="2 months"><img src="original-fullsize (4).png" alt="2M" class="sub-badge-img" onerror="xeidBadgeFallback(this,'2M')"></div><span class="sub-badge-lbl">2M</span></div>
+            <div class="sub-badge-wrap"><div class="sub-badge-item" title="3 months"><img src="original-fullsize (3).png" alt="3M" class="sub-badge-img" onerror="xeidBadgeFallback(this,'3M')"></div><span class="sub-badge-lbl">3M</span></div>
+            <div class="sub-badge-wrap"><div class="sub-badge-item" title="6 months"><img src="original-fullsize (2).png" alt="6M" class="sub-badge-img" onerror="xeidBadgeFallback(this,'6M')"></div><span class="sub-badge-lbl">6M</span></div>
+            <div class="sub-badge-wrap"><div class="sub-badge-item" title="9 months"><img src="original-fullsize (1).png" alt="9M" class="sub-badge-img" onerror="xeidBadgeFallback(this,'9M')"></div><span class="sub-badge-lbl">9M</span></div>
+            <div class="sub-badge-wrap"><div class="sub-badge-item" title="1 year"><img src="original-fullsize.png" alt="1Y" class="sub-badge-img" onerror="xeidBadgeFallback(this,'1Y')"></div><span class="sub-badge-lbl">1Y</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- 04 XEID SUBWAY GAME -->
+    <section id="game" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-num">04</div>
+          <div class="sec-title">
+            <h2 data-i18n="sec4_title">لعبة XEID • الهروب الكبير</h2>
+            <span data-i18n="sec4_sub">اهرب فوق القطارات من S.S.F و S.W.A.T وحطم الرقم القياسي!</span>
+          </div>
+        </div>
+        <div class="sec-en-label">XEID SUBWAY GAME</div>
+      </div>
+
+      <div class="game-shell" id="gameShell">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HUD -->
+        <div class="hud" id="hud" style="display:none;">
+          <div class="hud-col">
+            <div class="hud-row">
+              <div class="hud-pill score-pill">🏆 <span class="gold" id="scoreVal">0</span> <span class="mult" id="multBadge">x1</span></div>
+              <div class="hud-pill">🪙 <span class="gold" id="coinsVal">0</span></div>
+              <div class="hud-pill">⚡ <span id="speedVal">1.0x</span></div>
+            </div>
+            <div class="power-bar">
+              <div class="power-chip orange" id="chipJetpack">🚀 نفاث XEID <span id="jetpackTime">8s</span></div>
+              <div class="power-chip" id="chipBoard">🛹 لوح XEID <span id="boardTime">12s</span></div>
+              <div class="power-chip cyan" id="chipMagnet">🧲 مغناطيس <span id="magnetTime">10s</span></div>
+              <div class="power-chip" id="chipSneakers">👟 قفز خارق <span id="sneakersTime">10s</span></div>
+              <div class="power-chip green" id="chipMult">⭐ مضاعف 2x <span id="multTime">12s</span></div>
+            </div>
+          </div>
+
+          <div class="hud-row">
+            <button class="hud-btn" id="boardBtn" title="لوح التزلج (Shift أو ضغطتين)">🛹 لوح (<span id="boardCount">3</span>)</button>
+            <button class="hud-btn icon-only" id="pauseBtn" title="إيقاف مؤقت (P)">⏸</button>
+            <button class="hud-btn icon-only" id="muteBtn" title="الصوت">🔊</button>
+            <button class="hud-btn icon-only" id="fullscreenBtn" title="ملء الشاشة">⛶</button>
+          </div>
+        </div>
+
+        <!-- شاشة اختيار الشخصية -->
+        <div class="overlay" id="selectScreen">
+          <div class="badge-top">XEID SUBWAY • CB-7 ESCAPE</div>
+          <h3>اختر <span>شخصيتك</span> واهرب فوق القطارات</h3>
+          <p class="sub">نسخة صب واي المطوّرة: نفاث طيران 🚀، لوح تزلج 🛹، مغناطيس 🧲، قفز خارق 👟، ومطاردة S.S.F و S.W.A.T!</p>
+          <div class="char-grid" id="charGrid"></div>
+          <button class="btn-play" id="startBtn">ابدأ الهروب الآن ←</button>
+          <div class="controls-hint">
+            <span><kbd>←</kbd> <kbd>→</kbd> أو سحب للحركة</span>
+            <span><kbd>↑</kbd> / <kbd>Space</kbd> قفز</span>
+            <span><kbd>↓</kbd> انزلاق / نزول سريع</span>
+            <span><kbd>Shift</kbd> / ضغطتين = لوح 🛹</span>
+            <span><kbd>P</kbd> إيقاف مؤقت</span>
+          </div>
+        </div>
+
+        <!-- شاشة الإيقاف المؤقت -->
+        <div class="overlay hidden" id="pauseScreen">
+          <div class="badge-top">PAUSED • إيقاف مؤقت</div>
+          <h3>اللعبة <span>متوقفة</span></h3>
+          <p class="sub">خذ نفساً عميقاً قبل أن يكمل الضباط مطاردتك!</p>
+          <div class="go-actions">
+            <button class="btn-play" id="resumeBtn">متابعة الهروب ▶</button>
+            <button class="btn-sec" id="pauseHomeBtn">القائمة الرئيسية</button>
+          </div>
+        </div>
+
+        <!-- شاشة نهاية اللعبة -->
+        <div class="overlay hidden" id="gameOverScreen">
+          <div class="badge-top" style="color:#f87171; border-color:rgba(248,113,113,0.45);">BUSTED • تم الإمساك بك</div>
+          <h3>أمسكوا بك <span>S.S.F &amp; S.W.A.T</span>!</h3>
+          <p class="sub" id="gameOverSub">انتظر قليلاً للبدء من جديد</p>
+          <div class="gameover-stats">
+            <div class="go-box"><strong id="finalScore">0</strong><span>النقاط</span></div>
+            <div class="go-box"><strong id="finalCoins">0</strong><span>عملات XEID</span></div>
+            <div class="go-box"><strong id="bestScore">0</strong><span>أعلى نتيجة</span></div>
+          </div>
+          <div class="go-actions">
+            <button class="btn-play" id="retryBtn" disabled>العب مرة أخرى ↻</button>
+            <button class="btn-sec" id="changeCharBtn" disabled>تغيير الشخصية</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 Archive -->
+    <section id="archive" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-num">05</div>
+          <div class="sec-title">
+            <h2 data-i18n="vods_title">البثوث السابقة</h2>
+            <span data-i18n="vods_sub">أحدث تسجيلات البثوث على Kick.</span>
+          </div>
+        </div>
+        <a href="https://kick.com/xeid/videos" target="_blank" rel="noopener noreferrer" class="lang-btn" style="text-decoration:none;" data-i18n="vods_all">مشاهدة جميع الفيديوهات ←</a>
+      </div>
+
+      <div class="media-grid-3" style="margin-bottom: 3rem;">
+        <a href="https://kick.com/xeid/videos" target="_blank" rel="noopener noreferrer" class="media-card">
+          <div class="media-thumb"><span class="thumb-pill pill-tl">Kick VOD</span><div class="play-circle">▶</div><span class="thumb-pill pill-br">LIVE REC</span></div>
+          <div class="media-body"><h4 data-i18n="vod_1">آخر بث مباشر — XEID</h4><p>kick.com/xeid/videos</p></div>
+        </a>
+        <a href="https://kick.com/xeid/videos" target="_blank" rel="noopener noreferrer" class="media-card">
+          <div class="media-thumb"><span class="thumb-pill pill-tl">Kick VOD</span><div class="play-circle">▶</div><span class="thumb-pill pill-br">LIVE REC</span></div>
+          <div class="media-body"><h4 data-i18n="vod_2">بث السهرة مع المجتمع</h4><p>kick.com/xeid/videos</p></div>
+        </a>
+        <a href="https://kick.com/xeid/videos" target="_blank" rel="noopener noreferrer" class="media-card">
+          <div class="media-thumb"><span class="thumb-pill pill-tl">Kick VOD</span><div class="play-circle">▶</div><span class="thumb-pill pill-br">LIVE REC</span></div>
+          <div class="media-body"><h4 data-i18n="vod_3">تحديات ولقطات ممتعة</h4><p>kick.com/xeid/videos</p></div>
+        </a>
+      </div>
+
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-title">
+            <h2 data-i18n="clips_title">آخر اللقطات</h2>
+            <span data-i18n="clips_sub">أفضل اللقطات المختارة من البثوث.</span>
+          </div>
+        </div>
+        <a href="https://kick.com/xeid/clips" target="_blank" rel="noopener noreferrer" class="lang-btn" style="text-decoration:none;" data-i18n="clips_all">مشاهدة جميع اللقطات ←</a>
+      </div>
+
+      <div class="media-grid-4" style="margin-bottom: 3rem;">
+        <a href="https://kick.com/xeid/clips" target="_blank" rel="noopener noreferrer" class="media-card">
+          <div class="media-thumb" style="height:135px;"><span class="thumb-pill pill-tr">#1</span><div class="play-circle">▶</div></div>
+          <div class="media-body"><h4 data-i18n="clip_1">أقوى لقطة في البث</h4><p>@xEiD • Kick Clips</p></div>
+        </a>
+        <a href="https://kick.com/xeid/clips" target="_blank" rel="noopener noreferrer" class="media-card">
+          <div class="media-thumb" style="height:135px;"><span class="thumb-pill pill-tr">#2</span><div class="play-circle">▶</div></div>
+          <div class="media-body"><h4 data-i18n="clip_2">لقطة مضحكة مع الشباب</h4><p>@xEiD • Kick Clips</p></div>
+        </a>
+        <a href="https://kick.com/xeid/clips" target="_blank" rel="noopener noreferrer" class="media-card">
+          <div class="media-thumb" style="height:135px;"><span class="thumb-pill pill-tr">#3</span><div class="play-circle">▶</div></div>
+          <div class="media-body"><h4 data-i18n="clip_3">ردة فعل أسطورية</h4><p>@xEiD • Kick Clips</p></div>
+        </a>
+        <a href="https://kick.com/xeid/clips" target="_blank" rel="noopener noreferrer" class="media-card">
+          <div class="media-thumb" style="height:135px;"><span class="thumb-pill pill-tr">#4</span><div class="play-circle">▶</div></div>
+          <div class="media-body"><h4 data-i18n="clip_4">لحظة لا تُنسى</h4><p>@xEiD • Kick Clips</p></div>
+        </a>
+      </div>
+
+      <div class="report-box">
+        <div class="report-grid">
+          <div>
+            <span class="hq-tag" data-i18n="rep_tag">• تقرير الجلسة الأخيرة</span>
+            <h3 style="font-size: 1.65rem; font-weight: 900; margin-top: 0.35rem;" data-i18n="rep_title">ملخص آخر بث مباشر لـ XEID</h3>
+            <div class="stats-row">
+              <div class="stat-card"><strong>LIVE</strong><span data-i18n="rep_s1">المدة</span></div>
+              <div class="stat-card"><strong>HD</strong><span data-i18n="rep_s2">المشاهدات</span></div>
+              <div class="stat-card"><strong>24/7</strong><span data-i18n="rep_s3">مشاهدة / ساعة</span></div>
+            </div>
+            <div style="font-size: 0.8rem; color: var(--muted); font-weight: 700;" data-i18n="rep_pulse">نبض الجلسات الأخيرة</div>
+            <div class="pulse-bars">
+              <div class="p-bar active" style="height: 100%;"></div>
+              <div class="p-bar" style="height: 78%;"></div>
+              <div class="p-bar" style="height: 88%;"></div>
+              <div class="p-bar" style="height: 70%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="media-thumb" style="height: 195px; border-radius: 16px; border: 1px solid var(--border-strong); margin-bottom: 1rem;">
+              <span class="thumb-pill pill-tl">VOD</span>
+              <div class="play-circle">▶</div>
+            </div>
+            <a href="https://kick.com/xeid/videos" target="_blank" rel="noopener noreferrer" class="btn-gold hq-btn" data-i18n="rep_btn">مشاهدة التسجيل ▶</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer بأيقونات SVG رسمية -->
+  <footer>
+    <div class="footer-watermark">XEID</div>
+    <div class="footer-socials">
+      <a href="https://kick.com/xeid" target="_blank" rel="noopener noreferrer" title="Kick"><svg viewBox="0 0 24 24"><path d="M4 3h5v6.5L14.5 3H20l-6.8 8.2L20.5 21h-5.6L9 13.5V21H4V3z"/></svg></a>
+      <a href="https://www.youtube.com/@xEiD" target="_blank" rel="noopener noreferrer" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a>
+      <a href="https://x.com/2ennd" target="_blank" rel="noopener noreferrer" title="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+      <a href="https://www.whatsapp.com/channel/0029Vaf19BkLtOjGHiZtuO2X" target="_blank" rel="noopener noreferrer" title="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.85L2 22l5.3-1.39A9.9 9.9 0 1 0 12.04 2zm5.77 14.08c-.24.68-1.42 1.3-1.96 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.77 1.27 1.65 2.05 1.14 1.01 2.1 1.33 2.39 1.48.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.08.12.08.7-.16 1.38z"/></svg></a>
+      <a href="https://www.snapchat.com/@x2end" target="_blank" rel="noopener noreferrer" title="Snapchat"><svg viewBox="0 0 24 24"><path d="M12.2 2c3.1 0 5.3 2.2 5.3 5.5 0 .7-.1 1.6-.2 2.4.4.2.9.2 1.2.1.3-.1.6-.1.8.1.3.2.4.6.2.9-.3.5-1 .8-1.7 1-.2.1-.3.3-.2.5.4 1.3 1.4 2.4 2.8 2.9.3.1.5.4.5.7 0 .5-.5.8-1.4 1-.3.1-.5.2-.6.5-.1.4-.2.8-.6 1-.3.1-.6.1-1 0-.7-.1-1.3-.2-2 .1-.7.3-1.4 1.1-2.9 1.1h-.4c-1.5 0-2.2-.8-2.9-1.1-.7-.3-1.3-.2-2-.1-.4.1-.7.1-1 0-.4-.2-.5-.6-.6-1-.1-.3-.3-.4-.6-.5-.9-.2-1.4-.5-1.4-1 0-.3.2-.6.5-.7 1.4-.5 2.4-1.6 2.8-2.9.1-.2 0-.4-.2-.5-.7-.2-1.4-.5-1.7-1-.2-.3-.1-.7.2-.9.2-.2.5-.2.8-.1.3.1.8.1 1.2-.1-.1-.8-.2-1.7-.2-2.4C6.9 4.2 9.1 2 12.2 2z"/></svg></a>
+    </div>
+    <p data-i18n="footer_copy">© 2026 XEID. جميع الحقوق محفوظة.</p>
+  </footer>
+
+  <!-- زر العودة للأعلى -->
+  <button class="back-to-top" id="backToTop" aria-label="العودة للأعلى">↑</button>
+
+  <script>
+    // 0. إخفاء شاشة الدخول والتحميل السريع (Preloader Transition)
+    function hidePreloader() {
+      const pre = document.getElementById("preloader");
+      if (!pre || pre.classList.contains("fade-out")) return;
+      pre.classList.add("fade-out");
+      document.body.classList.remove("loading-lock");
+    }
+    window.addEventListener("load", () => setTimeout(hidePreloader, 700));
+    setTimeout(hidePreloader, 1600);
+
+    // 1. تبديل اللغة (عربي / إنجليزي)
+    const translations = {
+      ar: {
+        title: "XEID | الموقع الرسمي لمجتمع عيد",
+        toggle: "EN",
+        nav_status: "XEID LIVE SYSTEM",
+        nav_home: "الرئيسية",
+        nav_social: "ساحة التواصل",
+        nav_stream: "مسرح البث",
+        nav_hq: "مقر المجتمع",
+        nav_support: "دعم القناة",
+        nav_game: "لعبة XEID",
+        nav_archive: "الأرشيف",
+        nav_watch: "شاهد البث ←",
+        hero_ar_name: "عيد",
+        hero_desc: "المقر الرسمي لمجتمع XEID — بثوث مباشرة على كيك، مقاطع حصرية، لعبة الهروب الكبير، وتواصل مباشر مع الفرقة في مكان واحد.",
+        hero_cta: "شاهد البث المباشر الآن ←",
+        hero_play: "🎮 العب XEID Subway",
+        sec1_title: "ساحة التواصل",
+        sec1_sub: "كل المنصات في مكان واحد.",
+        badge_main: "★ الأساسية",
+        follow_lbl: "تابع",
+        sub_kick: "البث الأساسي",
+        sub_yt: "المقاطع",
+        sub_x: "الأخبار",
+        sub_wa: "تنبيهات البث",
+        sub_snap: "اليوميات",
+        sec_stream_title: "مسرح البث",
+        sec_stream_sub: "شاهد البث المباشر مباشرة من الموقع.",
+        open_kick: "فتح في Kick ←",
+        sec2_title: "مقر المجتمع",
+        sec2_sub: "قناة اليوتيوب وحساب تويتر الرسمي.",
+        hq_yt_sub: "القناة الرسمية على يوتيوب • @xEiD",
+        hq_yt_goal: "قربنا نوصل",
+        hq_x_sub: "حساب تويتر الرسمي • أخبار وتغريدات",
+        hq_x_live: "نشط يومياً",
+        hq_x_r1: "تغريدات وأخبار البث",
+        hq_x_r1_sub: "مواعيد البثوث، التحديثات، والمشاركات اليومية",
+        hq_x_r2: "تفاعل مباشر مع المجتمع",
+        sec3_title: "الدعم",
+        sec3_sub: "ادعم استمرار البث وتطوير المحتوى.",
+        sec4_title: "لعبة XEID • الهروب الكبير",
+        sec4_sub: "اهرب فوق القطارات من S.S.F و S.W.A.T وحطم الرقم القياسي!",
+        sl_top: "ستريم لابس",
+        sl_desc: "بطاقات بنكية • باي بال • تنبيه فوري على الشاشة",
+        sl_btn: "ادعم عبر ستريم لابس ←",
+        dk_top: "دكان",
+        dk_desc: "مدى • آبل باي • STC Pay • تنبيه فوري",
+        dk_btn: "ادعم عبر دكان ←",
+        abn_top: "دعم مباشر",
+        abn_desc: "دفع سريع وآمن بخيارات متعددة",
+        abn_btn: "ادعم عبر AbnPay ←",
+        pill_instant: "✓ تنبيه فوري",
+        pill_name: "✓ اسمك على الشاشة",
+        pill_fast: "✓ دفع سريع",
+        pill_secure: "✓ آمن ومباشر",
+        kc_followers_lbl: "متابع • KICK",
+        sub_bar_btn: "اشترك الآن ←",
+        sub_badges_label: "شارات المشتركين",
+        vods_title: "البثوث السابقة",
+        vods_sub: "أحدث تسجيلات البثوث على Kick.",
+        vods_all: "مشاهدة جميع الفيديوهات ←",
+        vod_1: "آخر بث مباشر — XEID",
+        vod_2: "بث السهرة مع المجتمع",
+        vod_3: "تحديات ولقطات ممتعة",
+        clips_title: "آخر اللقطات",
+        clips_sub: "أفضل اللقطات المختارة من البثوث.",
+        clips_all: "مشاهدة جميع اللقطات ←",
+        clip_1: "أقوى لقطة في البث",
+        clip_2: "لقطة مضحكة مع الشباب",
+        clip_3: "ردة فعل أسطورية",
+        clip_4: "لحظة لا تُنسى",
+        rep_tag: "• تقرير الجلسة الأخيرة",
+        rep_title: "ملخص آخر بث مباشر لـ XEID",
+        rep_s1: "المدة",
+        rep_s2: "المشاهدات",
+        rep_s3: "مشاهدة / ساعة",
+        rep_pulse: "نبض الجلسات الأخيرة",
+        rep_btn: "مشاهدة التسجيل ▶",
+        footer_copy: "© 2026 XEID. جميع الحقوق محفوظة."
+      },
+      en: {
+        title: "XEID | Official Community Hub",
+        toggle: "العربية",
+        nav_status: "XEID LIVE SYSTEM",
+        nav_home: "Home",
+        nav_social: "Social Arena",
+        nav_stream: "Live Theater",
+        nav_hq: "Community HQ",
+        nav_support: "Support",
+        nav_game: "XEID Game",
+        nav_archive: "Archive",
+        nav_watch: "Watch Live →",
+        hero_ar_name: "OFFICIAL",
+        hero_desc: "The official XEID community hub — live Kick streams, exclusive videos, XEID Subway game, and squad updates in one place.",
+        hero_cta: "Watch Live Now →",
+        hero_play: "🎮 Play XEID Subway",
+        sec1_title: "Social Arena",
+        sec1_sub: "All platforms in one place.",
+        badge_main: "★ PRIMARY",
+        follow_lbl: "Follow",
+        sub_kick: "Main Stream",
+        sub_yt: "Videos",
+        sub_x: "News",
+        sub_wa: "Stream Alerts",
+        sub_snap: "Daily Snaps",
+        sec_stream_title: "Live Theater",
+        sec_stream_sub: "Watch the live stream directly from the site.",
+        open_kick: "Open on Kick →",
+        sec2_title: "Community HQ",
+        sec2_sub: "Official YouTube channel and X account.",
+        hq_yt_sub: "Official YouTube Channel • @xEiD",
+        hq_yt_goal: "Road to 100K",
+        hq_x_sub: "Official X Account • News & Tweets",
+        hq_x_live: "Active Daily",
+        hq_x_r1: "Tweets & Stream News",
+        hq_x_r1_sub: "Go-live times, updates, and daily posts",
+        hq_x_r2: "Direct Community Interaction",
+        sec3_title: "Support",
+        sec3_sub: "Support the stream and help grow the content.",
+        sec4_title: "XEID SUBWAY • The Great Escape",
+        sec4_sub: "Escape over the trains from S.S.F & S.W.A.T and beat the high score!",
+        sl_top: "STREAMLABS",
+        sl_desc: "Cards • PayPal • Instant On-Screen Alert",
+        sl_btn: "Donate via Streamlabs →",
+        dk_top: "DOKAN",
+        dk_desc: "Mada • Apple Pay • STC Pay • Instant Alert",
+        dk_btn: "Donate via Dokan →",
+        abn_top: "DIRECT",
+        abn_desc: "Fast & secure checkout with multiple options",
+        abn_btn: "Donate via AbnPay →",
+        pill_instant: "✓ Instant Alert",
+        pill_name: "✓ Name on Screen",
+        pill_fast: "✓ Fast Pay",
+        pill_secure: "✓ Safe & Direct",
+        kc_followers_lbl: "FOLLOWERS • KICK",
+        sub_bar_btn: "Subscribe Now →",
+        sub_badges_label: "Subscriber Badges",
+        vods_title: "Past Streams",
+        vods_sub: "Latest recorded broadcasts on Kick.",
+        vods_all: "View All Videos →",
+        vod_1: "Latest Live Stream — XEID",
+        vod_2: "Late Night Community Stream",
+        vod_3: "Challenges & Best Moments",
+        clips_title: "Latest Clips",
+        clips_sub: "Top community-picked stream clips.",
+        clips_all: "View All Clips →",
+        clip_1: "Best Play of the Stream",
+        clip_2: "Funny Squad Moment",
+        clip_3: "Epic Reaction",
+        clip_4: "Unforgettable Moment",
+        rep_tag: "• LAST SESSION REPORT",
+        rep_title: "XEID Latest Broadcast Summary",
+        rep_s1: "Duration",
+        rep_s2: "Views",
+        rep_s3: "Views / Hour",
+        rep_pulse: "Recent Sessions Pulse",
+        rep_btn: "Watch Recording ▶",
+        footer_copy: "© 2026 XEID. All rights reserved."
+      }
+    };
+
+    const toggleBtn = document.getElementById("langToggle");
+    let currentLang = localStorage.getItem("xeid_lang") || "ar";
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("xeid_lang", lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.title = translations[lang].title;
+      toggleBtn.textContent = translations[lang].toggle;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (translations[lang][key]) el.textContent = translations[lang][key];
+      });
+      const ytSpan = document.querySelector('[data-i18n="hq_yt_btn"] span');
+      if (ytSpan) ytSpan.textContent = lang === "ar" ? "اشترك الآن ←" : "Subscribe Now →";
+      const xSpan = document.querySelector('[data-i18n="hq_x_btn"] span');
+      if (xSpan) xSpan.textContent = lang === "ar" ? "تابعني على X ←" : "Follow on X →";
+    }
+    toggleBtn.addEventListener("click", () => applyLanguage(currentLang === "ar" ? "en" : "ar"));
+    applyLanguage(currentLang);
+
+    // 2. نظام Scroll UI (شريط التقدم + Navbar الذكي + الشريط العائم + القسم النشط)
+    const progressBar = document.getElementById("scrollProgress");
+    const backToTop = document.getElementById("backToTop");
+    const mainNav = document.getElementById("mainNav");
+    const floatingDock = document.getElementById("floatingDock");
+    const trackedSections = ["top", "social", "stream", "hq", "support", "game", "archive"];
+
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + "%";
+
+      mainNav.classList.toggle("scrolled", scrollTop > 40);
+      floatingDock.classList.toggle("visible", scrollTop > 400);
+      backToTop.classList.toggle("show", scrollTop > 400);
+
+      let currentSec = "top";
+      for (const id of trackedSections) {
+        const el = document.getElementById(id);
+        if (el && scrollTop >= el.offsetTop - 220) currentSec = id;
+      }
+      document.querySelectorAll("#navLinks a, #floatingDock a").forEach((a) => {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + currentSec);
+      });
+    });
+
+    backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    // 3. الموجة الذهبية + إمالة 3D + إضاءة الماوس
+    function initInteractiveEffects() {
+      document.querySelectorAll(".btn-gold, .btn-outline, .lang-btn, .social-card, .support-card, .media-card, .sub-badge-item, .hq-video-card, .hq-feature-box").forEach((el) => {
+        if (el.dataset.rb) return;
+        el.dataset.rb = "1";
+        el.classList.add("ripple-target");
+        el.addEventListener("pointerdown", function (e) {
+          const r = this.getBoundingClientRect(), sz = Math.max(r.width, r.height), sp = document.createElement("span");
+          sp.className = "gold-ripple";
+          sp.style.width = sp.style.height = sz + "px";
+          sp.style.left = e.clientX - r.left - sz / 2 + "px";
+          sp.style.top = e.clientY - r.top - sz / 2 + "px";
+          this.appendChild(sp);
+          setTimeout(() => sp.remove(), 650);
+        });
+      });
+
+      document.querySelectorAll(".social-card, .hq-card, .support-card, .media-card, .report-box, .kick-counter-bar").forEach((card) => {
+        if (card.dataset.tb) return;
+        card.dataset.tb = "1";
+        card.classList.add("spotlight-card");
+        card.addEventListener("mousemove", (e) => {
+          const r = card.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+          card.style.setProperty("--mx", x + "px");
+          card.style.setProperty("--my", y + "px");
+          if (!card.classList.contains("kick-counter-bar") && !card.classList.contains("hq-card")) {
+            card.style.transform = `perspective(900px) rotateX(${((y / r.height) - 0.5) * -6}deg) rotateY(${((x / r.width) - 0.5) * 6}deg) translateY(-4px)`;
+          }
+        });
+        card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+      });
+    }
+    initInteractiveEffects();
+
+    // 4. الظهور التدريجي عند النزول
+    const revealItems = document.querySelectorAll(".sec-head, .social-card, .hq-card, .support-card, .kick-counter-bar, .media-card, .report-box, .theater-frame, .game-shell");
+    revealItems.forEach((el) => el.classList.add("reveal"));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add("visible");
+          observer.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    revealItems.forEach((el) => observer.observe(el));
+
+    // 5. بيانات Kick المباشرة
+    let lastFollowerCount = 0;
+    const formatNum = (n) => !n ? "0" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : n.toLocaleString("en-US");
+    const formatDuration = (ms) => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h > 0 ? `${h}h ${m}m` : `${m}m`; };
+    function animateCounter(el, fromVal, toVal, dur = 1100) {
+      if (!el || typeof toVal !== "number" || toVal <= 0) return;
+      const st = performance.now();
+      (function step(now) {
+        const p = Math.min((now - st) / dur, 1);
+        el.textContent = Math.round(fromVal + (toVal - fromVal) * (1 - Math.pow(1 - p, 3))).toLocaleString("en-US");
+        if (p < 1) requestAnimationFrame(step);
+      })(st);
+    }
+
+    async function fetchKickPayload() {
+      try { const r = await fetch("/api/kick"); if (r.ok) { const d = await r.json(); if (d && d.ok) return d; } } catch (e) {}
+      try {
+        const r = await fetch("https://kick.com/api/v2/channels/xeid");
+        if (r.ok) { const ch = await r.json(); return { ok: true, isLive: Boolean(ch?.livestream), viewers: ch?.livestream?.viewer_count || 0, followers: ch?.followers_count || 0, videos: [], clips: [] }; }
+      } catch (e) {}
+      return null;
+    }
+
+    async function loadKickLiveData() {
+      const data = await fetchKickPayload();
+      if (!data || !data.ok) return;
+      const isAr = document.documentElement.lang === "ar";
+      const statusText = document.querySelector('[data-i18n="nav_status"]'), statusDot = document.querySelector(".status-dot");
+      if (statusText && statusDot) {
+        if (data.isLive) { statusText.textContent = isAr ? `مباشر الآن • ${formatNum(data.viewers)} مشاهد` : `LIVE NOW • ${formatNum(data.viewers)} Viewers`; statusDot.style.background = "#53fc18"; statusDot.style.boxShadow = "0 0 10px #53fc18"; }
+        else { statusText.textContent = isAr ? "غير متصل حالياً • OFF" : "OFFLINE • OFF"; }
+      }
+      if (data.followers > 0) {
+        const kc = document.getElementById("kickFollowersCount"); if (kc) kc.textContent = formatNum(data.followers);
+        const bc = document.getElementById("kickCounterNumber"); if (bc && data.followers !== lastFollowerCount) { animateCounter(bc, lastFollowerCount, data.followers); lastFollowerCount = data.followers; }
+      }
+      const vodsGrid = document.querySelector(".media-grid-3");
+      if (vodsGrid && data.videos?.length) {
+        vodsGrid.innerHTML = data.videos.slice(0, 6).map((v) => `<a href="${v.url}" target="_blank" rel="noopener noreferrer" class="media-card"><div class="media-thumb" style="${v.thumbnail ? `background-image:url('${v.thumbnail}');background-size:cover;background-position:center;` : ""}"><span class="thumb-pill pill-tl">${v.category}</span><div class="play-circle">▶</div><span class="thumb-pill pill-bl">${formatNum(v.views)} ${isAr ? "مشاهدة" : "views"}</span><span class="thumb-pill pill-br">${formatDuration(v.durationMs)}</span></div><div class="media-body"><h4>${v.title}</h4><p>${formatNum(v.views)} ${isAr ? "مشاهدة" : "views"} • ${formatDuration(v.durationMs)}</p></div></a>`).join("");
+      }
+      const clipsGrid = document.querySelector(".media-grid-4");
+      if (clipsGrid && data.clips?.length) {
+        clipsGrid.innerHTML = data.clips.map((c, i) => `<a href="${c.url}" target="_blank" rel="noopener noreferrer" class="media-card"><div class="media-thumb" style="height:135px;${c.thumbnail ? `background-image:url('${c.thumbnail}');background-size:cover;background-position:center;` : ""}"><span class="thumb-pill pill-tr">#${i + 1}</span><div class="play-circle">▶</div><span class="thumb-pill pill-bl">${formatNum(c.views)} ${isAr ? "مشاهدة" : "views"}</span><span class="thumb-pill pill-br">0:${String(Math.round(c.duration)).padStart(2, "0")}</span></div><div class="media-body"><h4>${c.title}</h4><p>@${c.creator} • ${c.category}</p></div></a>`).join("");
+      }
+      if (data.videos?.length) {
+        const last = data.videos[0], repTitle = document.querySelector('[data-i18n="rep_title"]'), repStats = document.querySelectorAll(".report-box .stat-card strong"), repThumb = document.querySelector(".report-box .media-thumb"), repBtn = document.querySelector('[data-i18n="rep_btn"]');
+        if (repTitle) repTitle.textContent = last.title;
+        if (repStats.length >= 3) { repStats[0].textContent = formatDuration(last.durationMs); repStats[1].textContent = last.views.toLocaleString("en-US"); repStats[2].textContent = Math.round(last.views / Math.max(last.durationMs / 3600000, 0.1)).toLocaleString("en-US"); }
+        if (repThumb && last.thumbnail) { repThumb.style.backgroundImage = `url('${last.thumbnail}')`; repThumb.style.backgroundSize = "cover"; repThumb.style.backgroundPosition = "center"; }
+        if (repBtn) repBtn.href = last.url;
+      }
+      initInteractiveEffects();
+    }
+    loadKickLiveData(); setInterval(loadKickLiveData, 45000);
+
+    // 6. لعبة XEID SUBWAY (شخصية Anthony Deliney + صوتية 1212_1.mp3)
+    (function initXeidSubwayGame() {
+      const gameShell = document.getElementById("gameShell"), canvas = document.getElementById("gameCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const bustedAudio = new Audio("1212_1.mp3");
+      bustedAudio.preload = "auto";
+      let isVoicePlaying = false, gameOverTimer = null, audioUnlocked = false, audioCtx = null;
+
+      function unlockAudioContext() {
+        if (audioUnlocked) return; audioUnlocked = true;
+        try { bustedAudio.load(); if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {}
+      }
+
+      const xeidLogo = new Image(); let logoLoaded = false;
+      xeidLogo.onload = () => { logoLoaded = true; };
+      xeidLogo.src = "09235cec-e5d4-461c-a0be-a301b463441c-fullsize.webp";
+
+      const CHARACTERS = [
+        { id: "anthony", name: "Anthony Deliney", role: "الزعيم", skin: "#5c3824", coat: "#4b4f48", shirt: "#1f211e", pants: "#2d302c", hat: "#454138", glasses: true, cigar: true, goldChain: true },
+        { id: "rambo", name: "Rambo", role: "CB-7 تكتيكي", skin: "#d8a484", coat: "#16181c", shirt: "#101215", pants: "#14161a", hair: "#e2e8f0", mustache: "#e2e8f0", glasses: true, tactical: true },
+        { id: "bob", name: "Bob Marley", role: "القناص", skin: "#9c6343", coat: "#17191d", shirt: "#111317", pants: "#15171b", dreads: "#1a1410", headband: "#8f7a49", glasses: true, tactical: true },
+        { id: "abulathaa", name: "Abu Lathaa", role: "الأسطورة", skin: "#5e3824", coat: "#8b4a1f", furCollar: "#c79b6d", shirt: "#3d3f2e", pants: "#27292e", puffs: "#121010", beard: "#121010" }
+      ];
+      let selectedCharIndex = 0, isMuted = false, coinCombo = 0, coinComboTimer = 0;
+
+      function playTone(freq, type, duration, vol = 0.07, slideTo = null) {
+        if (isMuted) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+      function playSirenBlip() { playTone(680, "sawtooth", 0.16, 0.045, 920); setTimeout(() => playTone(920, "sawtooth", 0.18, 0.045, 620), 160); }
+
+      document.getElementById("muteBtn").addEventListener("click", () => { isMuted = !isMuted; bustedAudio.muted = isMuted; document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊"; });
+      document.getElementById("fullscreenBtn").addEventListener("click", () => { if (!document.fullscreenElement) gameShell.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); });
+
+      function unlockRetryButtons() {
+        isVoicePlaying = false; document.getElementById("retryBtn").disabled = false; document.getElementById("changeCharBtn").disabled = false;
+        document.getElementById("gameOverSub").textContent = "اضغط للبدء من جديد!";
+      }
+      bustedAudio.addEventListener("ended", unlockRetryButtons); bustedAudio.addEventListener("error", unlockRetryButtons);
+
+      function drawCharacterSprite(c, char, x, y, scale, animTime, isJumping, isSliding, hasBoard, hasSneakers, hasJetpack, bankAngle = 0, knockAngle = 0) {
+        c.save(); c.translate(x, y); c.scale(scale, scale);
+        if (knockAngle !== 0) { c.translate(0, -35); c.rotate(knockAngle); c.translate(0, 35); }
+        else if (bankAngle !== 0) { c.translate(0, -35); c.rotate(bankAngle); c.translate(0, 35); }
+        const bob = (isJumping || hasBoard || hasJetpack || knockAngle !== 0) ? 0 : Math.sin(animTime * 16) * 3.2;
+        const legSwing = hasJetpack ? 0.15 : (isJumping || hasBoard) ? 0.25 : knockAngle !== 0 ? -0.8 : Math.sin(animTime * 16) * 0.62;
+        if (hasJetpack) {
+          c.save(); c.fillStyle = "#27272a"; c.strokeStyle = "#f7e49e"; c.lineWidth = 1.6;
+          c.beginPath(); c.roundRect(-22, -68, 12, 30, 5); c.fill(); c.stroke();
+          c.beginPath(); c.roundRect(10, -68, 12, 30, 5); c.fill(); c.stroke();
+          const flameH = 22 + Math.sin(animTime * 45) * 8;
+          [-16, 16].forEach((fx) => {
+            const fg = c.createLinearGradient(fx, -38, fx, -38 + flameH);
+            fg.addColorStop(0, "#fff"); fg.addColorStop(0.35, "#facc15"); fg.addColorStop(1, "rgba(239,68,68,0)");
+            c.fillStyle = fg; c.beginPath(); c.moveTo(fx - 5, -38); c.lineTo(fx + 5, -38); c.lineTo(fx, -38 + flameH); c.closePath(); c.fill();
+          });
+          c.restore();
+        }
+        if (hasBoard && !hasJetpack) {
+          c.save(); c.shadowColor = "rgba(212,175,55,0.9)"; c.shadowBlur = 18;
+          const bg = c.createLinearGradient(-28, 0, 28, 0); bg.addColorStop(0, "#9a7720"); bg.addColorStop(0.5, "#f7e49e"); bg.addColorStop(1, "#9a7720");
+          c.fillStyle = bg; c.beginPath(); c.roundRect(-28, -5, 56, 12, 6); c.fill();
+          c.fillStyle = "#080705"; c.font = "900 7px Outfit"; c.textAlign = "center"; c.fillText("XEID", 0, 3); c.restore();
+        }
+        if (isSliding && !hasJetpack) { c.translate(0, 12); c.scale(1.16, 0.5); } else { c.translate(0, bob - (hasBoard && !hasJetpack ? 7 : 0)); }
+        const shoeColor = hasSneakers ? "#facc15" : "#0b0b0d";
+        c.fillStyle = char.pants;
+        c.save(); c.translate(-7, -28); c.rotate(legSwing); c.fillRect(-5, 0, 10, 26); c.fillStyle = shoeColor; c.fillRect(-6, 22, 12, 7); c.restore();
+        c.save(); c.translate(7, -28); c.rotate(-legSwing); c.fillRect(-5, 0, 10, 26); c.fillStyle = shoeColor; c.fillRect(-6, 22, 12, 7); c.restore();
+        c.fillStyle = char.coat; c.beginPath(); c.roundRect(-18, -68, 36, 44, 8); c.fill();
+        c.fillStyle = char.shirt; c.fillRect(-8, -66, 16, 36);
+        if (char.furCollar) { c.fillStyle = char.furCollar; c.fillRect(-15, -68, 7, 22); c.fillRect(8, -68, 7, 22); }
+        if (char.tactical) { c.fillStyle = "#23262e"; c.fillRect(-13, -62, 26, 26); c.fillStyle = "#d4af37"; c.font = "bold 7px Outfit"; c.textAlign = "center"; c.fillText("CB-7", 0, -49); }
+        if (char.goldChain) { c.strokeStyle = "#f7e49e"; c.lineWidth = 2; c.beginPath(); c.arc(0, -64, 7, 0.2, Math.PI - 0.2); c.stroke(); }
+        c.fillStyle = char.coat;
+        c.save(); c.translate(-19, -62); c.rotate(-legSwing * 0.8); c.fillRect(-4, 0, 8, 26); c.fillStyle = char.skin; c.fillRect(-4, 24, 8, 6); c.restore();
+        c.save(); c.translate(19, -62); c.rotate(legSwing * 0.8); c.fillRect(-4, 0, 8, 26); c.fillStyle = char.skin; c.fillRect(-4, 24, 8, 6); c.restore();
+        if (char.dreads) { c.fillStyle = char.dreads; c.beginPath(); c.arc(0, -80, 19, 0, Math.PI * 2); c.fill(); }
+        if (char.puffs) { c.fillStyle = char.puffs; c.beginPath(); c.arc(-14, -92, 7, 0, Math.PI * 2); c.arc(14, -92, 7, 0, Math.PI * 2); c.fill(); }
+        c.fillStyle = char.skin; c.beginPath(); c.roundRect(-12, -94, 24, 24, 7); c.fill();
+        if (char.hair) { c.fillStyle = char.hair; c.beginPath(); c.roundRect(-13, -98, 26, 10, 5); c.fill(); }
+        if (char.headband) { c.fillStyle = char.headband; c.fillRect(-13, -90, 26, 4); }
+        if (char.hat) { c.fillStyle = char.hat; c.fillRect(-18, -94, 36, 4); c.beginPath(); c.roundRect(-12, -104, 24, 12, 4); c.fill(); }
+        if (char.glasses) { c.fillStyle = "#09090b"; c.fillRect(-10, -86, 8, 5); c.fillRect(2, -86, 8, 5); c.fillRect(-2, -84, 4, 2); }
+        if (char.mustache) { c.fillStyle = char.mustache; c.fillRect(-7, -77, 14, 4); }
+        if (char.beard) { c.fillStyle = char.beard; c.beginPath(); c.roundRect(-12, -79, 24, 12, 5); c.fill(); }
+        if (char.cigar) { c.fillStyle = "#5c3218"; c.fillRect(4, -75, 10, 3); c.fillStyle = "#f97316"; c.fillRect(13, -75, 2, 3); }
+        c.restore();
+      }
+
+      function drawChaser(c, type, x, y, scale, animTime) {
+        c.save(); c.translate(x, y); c.scale(scale, scale);
+        const bob = Math.sin(animTime * 17 + (type === "swat" ? 1.5 : 0)) * 3.8, legSwing = Math.sin(animTime * 17 + (type === "swat" ? 1.5 : 0)) * 0.65;
+        c.translate(0, bob);
+        const isRed = Math.floor(animTime * 8 + (type === "swat" ? 1 : 0)) % 2 === 0;
+        c.save(); c.globalAlpha = 0.28; c.fillStyle = isRed ? "#ef4444" : "#3b82f6"; c.beginPath(); c.arc(0, -60, 34, 0, Math.PI * 2); c.fill(); c.restore();
+        c.fillStyle = "#101216";
+        c.save(); c.translate(-8, -28); c.rotate(legSwing); c.fillRect(-5, 0, 10, 26); c.restore();
+        c.save(); c.translate(8, -28); c.rotate(-legSwing); c.fillRect(-5, 0, 10, 26); c.restore();
+        c.fillStyle = "#14161a"; c.beginPath(); c.roundRect(-20, -70, 40, 46, 8); c.fill();
+        c.strokeStyle = "rgba(255,255,255,0.16)"; c.lineWidth = 1.5; c.strokeRect(-14, -64, 28, 28);
+        c.fillStyle = "#fff"; c.font = "900 8px Outfit"; c.textAlign = "center"; c.fillText(type === "ssf" ? "S.S.F" : "S.W.A.T", 0, -49);
+        c.fillStyle = type === "ssf" ? "#c99272" : "#dfb79e"; c.beginPath(); c.roundRect(-12, -95, 24, 24, 7); c.fill();
+        if (type === "ssf") { c.fillStyle = "#991b1b"; c.beginPath(); c.ellipse(1, -96, 16, 7, -0.1, 0, Math.PI * 2); c.fill(); c.fillStyle = "#e2e8f0"; c.beginPath(); c.arc(-3, -96, 3.2, 0, Math.PI * 2); c.fill(); c.fillStyle = "#1c1917"; c.beginPath(); c.roundRect(-7, -79, 14, 10, 4); c.fill(); }
+        else { c.fillStyle = "#111215"; c.beginPath(); c.roundRect(-13, -99, 26, 10, 6); c.fill(); c.fillStyle = "#3f3832"; c.beginPath(); c.roundRect(-13, -81, 26, 15, 7); c.fill(); }
+        c.fillStyle = "#050506"; c.fillRect(-10, -87, 8, 5); c.fillRect(2, -87, 8, 5); c.fillRect(-2, -85, 4, 2); c.restore();
+      }
+
+      const charGrid = document.getElementById("charGrid");
+      CHARACTERS.forEach((ch, idx) => {
+        const card = document.createElement("div");
+        card.className = "char-card" + (idx === 0 ? " selected" : "");
+        card.innerHTML = `<canvas width="110" height="130"></canvas><div class="char-name">${ch.name}</div><div class="char-role">${ch.role}</div>`;
+        drawCharacterSprite(card.querySelector("canvas").getContext("2d"), ch, 55, 118, 1.0, 0, false, false, false, false, false, 0, 0);
+        card.addEventListener("click", () => { unlockAudioContext(); selectedCharIndex = idx; charGrid.querySelectorAll(".char-card").forEach((el) => el.classList.remove("selected")); card.classList.add("selected"); playTone(540, "sine", 0.08, 0.06); });
+        charGrid.appendChild(card);
+      });
+
+      let W = 980, H = 670;
+      function resize() { const r = gameShell.getBoundingClientRect(); if (r.width > 0 && r.height > 0) { W = canvas.width = r.width; H = canvas.height = r.height; } }
+      window.addEventListener("resize", resize); document.addEventListener("fullscreenchange", () => setTimeout(resize, 120)); resize();
+
+      const LANE_W = 2.35, TRAIN_H = 2.2, JETPACK_H = 5.4, camZ = -6.8;
+      let camX = 0, camY = 3.4;
+      const project3D = (wx, wy, wz) => { const dz = wz - camZ; if (dz <= 0.4) return null; const s = (H * 0.87) / dz; return { x: W * 0.5 + (wx - camX) * s, y: H * 0.28 + (camY - wy) * s, s }; };
+      const laneToX = (l) => (l - 1) * LANE_W;
+
+      let state = "select", score = 0, coins = 0, bestScore = Number(localStorage.getItem("xeid_subway_best") || 0);
+      let runSpeed = 25, animTime = 0, trackScroll = 0, screenShake = 0, hitFlash = 0, sirenFlash = 0, newBestAnnounced = false;
+      let playerLane = 1, prevLane = 1, playerX = 0, playerY = 0, playerVY = 0, playerZ = 0;
+      let bankAngle = 0, knockAngle = 0, isJumping = false, isSliding = false, slideTimer = 0, invulnTimer = 0;
+      let chaserZ = -2.0, stumbleTimer = 0, boardCharges = 3, boardTimer = 0, magnetTimer = 0, sneakersTimer = 0, jetpackTimer = 0, multTimer = 0;
+      let trains = [], barriers = [], coinItems = [], powerups = [], particles = [], floatingTexts = [], nextPatternZ = 26;
+
+      const addFloatingText = (text, x, y, color = "#f7e49e") => floatingTexts.push({ text, x, y, vy: -75, life: 1.0, maxLife: 1.0, color });
+      const spawnBurst = (x, y, color, count = 12) => { for (let i = 0; i < count; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 300, vy: (Math.random() - 0.85) * 300, life: 0.55, size: 3 + Math.random() * 3.5, color }); };
+
+      function resetGame() {
+        if (isVoicePlaying) return;
+        unlockAudioContext(); resize(); clearTimeout(gameOverTimer);
+        score = 0; coins = 0; runSpeed = 25; trackScroll = 0; screenShake = 0; hitFlash = 0; sirenFlash = 0; newBestAnnounced = false;
+        playerLane = 1; prevLane = 1; playerX = 0; playerY = 0; playerVY = 0; playerZ = 0; bankAngle = 0; knockAngle = 0;
+        isJumping = false; isSliding = false; slideTimer = 0; invulnTimer = 0; chaserZ = -1.7; stumbleTimer = 2.6;
+        boardCharges = 3; boardTimer = 0; magnetTimer = 0; sneakersTimer = 0; jetpackTimer = 0; multTimer = 0; camX = 0; camY = 3.4;
+        trains = []; barriers = []; coinItems = []; powerups = []; particles = []; floatingTexts = []; nextPatternZ = 26;
+        for (let i = 0; i < 4; i++) spawnPattern();
+        state = "playing";
+        document.getElementById("selectScreen").classList.add("hidden"); document.getElementById("gameOverScreen").classList.add("hidden");
+        document.getElementById("pauseScreen").classList.add("hidden"); document.getElementById("hud").style.display = "flex";
+        document.getElementById("boardCount").textContent = boardCharges;
+        playTone(380, "triangle", 0.14, 0.08, 700); playSirenBlip();
+      }
+
+      function spawnJetpackCoins() {
+        let lane = playerLane;
+        for (let i = 0; i < 24; i++) { if (i % 6 === 0) lane = Math.floor(Math.random() * 3); coinItems.push({ x: laneToX(lane), y: JETPACK_H + 0.55, z: 14 + i * 2.4, collected: false }); }
+      }
+
+      function spawnPattern() {
+        const z = nextPatternZ, pattern = Math.floor(Math.random() * 5);
+        if (pattern === 0) {
+          const rampLane = Math.floor(Math.random() * 3), len = 18;
+          trains.push({ lane: rampLane, z, length: len, hasRamp: true, moving: false, color: "#1c2230", accent: "#d4af37" });
+          for (let i = 0; i < 6; i++) coinItems.push({ x: laneToX(rampLane), y: TRAIN_H + 0.65, z: z + 5.5 + i * 2.0, collected: false });
+          barriers.push({ lane: (rampLane + 1) % 3, z: z + 6, type: "low" });
+          if (Math.random() < 0.42) { const k = ["magnet", "sneakers", "jetpack", "mult"]; powerups.push({ lane: rampLane, y: TRAIN_H + 0.85, z: z + len - 1.5, kind: k[Math.floor(Math.random() * k.length)], collected: false }); }
+          nextPatternZ += len + 14;
+        } else if (pattern === 1) {
+          const openLane = Math.floor(Math.random() * 3);
+          for (let l = 0; l < 3; l++) {
+            if (l !== openLane) { const mv = l === (openLane + 1) % 3; trains.push({ lane: l, z: z + (mv ? 15 : 0), length: 16, hasRamp: false, moving: mv, hornPlayed: false, color: mv ? "#3b1717" : "#181d27", accent: mv ? "#facc15" : "#38bdf8" }); }
+            else { for (let i = 0; i < 5; i++) coinItems.push({ x: laneToX(l), y: 0.65, z: z + 2 + i * 2.4, collected: false }); }
+          }
+          nextPatternZ += 26;
+        } else if (pattern === 2) {
+          const l1 = Math.floor(Math.random() * 3), l2 = (l1 + 1) % 3, l3 = (l1 + 2) % 3;
+          barriers.push({ lane: l1, z, type: "low" }, { lane: l2, z: z + 4, type: "high" }, { lane: l3, z: z + 8, type: Math.random() < 0.5 ? "low" : "high" });
+          for (let i = -2; i <= 2; i++) coinItems.push({ x: laneToX(l1), y: 0.65 + (1 - (i * i) / 5) * 1.65, z: z + i * 1.55, collected: false });
+          if (Math.random() < 0.35) { const k = ["magnet", "mult", "jetpack"]; powerups.push({ lane: l3, y: 0.85, z: z + 2, kind: k[Math.floor(Math.random() * k.length)], collected: false }); }
+          nextPatternZ += 20;
+        } else if (pattern === 3) {
+          const l = Math.floor(Math.random() * 3);
+          trains.push({ lane: l, z, length: 14, hasRamp: true, moving: false, color: "#1c2230", accent: "#d4af37" }, { lane: l, z: z + 18, length: 15, hasRamp: false, moving: false, color: "#252017", accent: "#f7e49e" });
+          for (let i = 0; i < 5; i++) coinItems.push({ x: laneToX(l), y: TRAIN_H + 0.65, z: z + 19.5 + i * 2.2, collected: false });
+          barriers.push({ lane: (l + 1) % 3, z: z + 14, type: "high" });
+          nextPatternZ += 39;
+        } else {
+          const mid = Math.floor(Math.random() * 3), a = (mid + 1) % 3, b = (mid + 2) % 3;
+          trains.push({ lane: mid, z: z + 2, length: 16, hasRamp: false, moving: false, color: "#19202b", accent: "#d4af37" });
+          for (let i = 0; i < 6; i++) coinItems.push({ x: laneToX(i < 3 ? a : b), y: 0.65, z: z + i * 2.5, collected: false });
+          if (Math.random() < 0.3) powerups.push({ lane: a, y: 0.85, z: z + 10, kind: "sneakers", collected: false });
+          nextPatternZ += 24;
+        }
+      }
+
+      function activateBoard() {
+        if (state !== "playing" || boardTimer > 0 || jetpackTimer > 0 || boardCharges <= 0) return;
+        boardCharges--; document.getElementById("boardCount").textContent = boardCharges; boardTimer = 12;
+        playTone(440, "triangle", 0.18, 0.08, 920);
+        const p = project3D(playerX, playerY, playerZ);
+        if (p) { spawnBurst(p.x, p.y - 30, "#f7e49e", 20); addFloatingText("🛹 لوح XEID!", p.x, p.y - 80, "#f7e49e"); }
+      }
+      document.getElementById("boardBtn").addEventListener("click", activateBoard);
+
+      function togglePause() {
+        if (state === "playing") { state = "paused"; document.getElementById("pauseScreen").classList.remove("hidden"); }
+        else if (state === "paused") { state = "playing"; lastTime = performance.now(); document.getElementById("pauseScreen").classList.add("hidden"); }
+      }
+      document.getElementById("pauseBtn").addEventListener("click", togglePause);
+      document.getElementById("resumeBtn").addEventListener("click", togglePause);
+      document.getElementById("pauseHomeBtn").addEventListener("click", () => { state = "select"; document.getElementById("pauseScreen").classList.add("hidden"); document.getElementById("selectScreen").classList.remove("hidden"); document.getElementById("hud").style.display = "none"; });
+
+      const moveLeft = () => { if (state !== "playing" || playerLane <= 0) return; prevLane = playerLane; playerLane--; bankAngle = -0.26; playTone(300, "sine", 0.06, 0.05, 450); };
+      const moveRight = () => { if (state !== "playing" || playerLane >= 2) return; prevLane = playerLane; playerLane++; bankAngle = 0.26; playTone(300, "sine", 0.06, 0.05, 450); };
+      const jump = () => { if (state !== "playing" || jetpackTimer > 0 || isJumping) return; isJumping = true; isSliding = false; playerVY = sneakersTimer > 0 ? 14.2 : 11.0; playTone(260, "sine", 0.13, 0.07, 600); };
+      const slide = () => { if (state !== "playing" || jetpackTimer > 0) return; if (isJumping) playerVY = -20; isSliding = true; slideTimer = 0.58; playTone(220, "triangle", 0.1, 0.06, 110); };
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "KeyP" || e.code === "Escape") { if (state === "playing" || state === "paused") togglePause(); return; }
+        if (state !== "playing") return;
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) e.preventDefault();
+        if (e.code === "ArrowLeft" || e.code === "KeyA") moveLeft();
+        if (e.code === "ArrowRight" || e.code === "KeyD") moveRight();
+        if (e.code === "ArrowUp" || e.code === "Space" || e.code === "KeyW") jump();
+        if (e.code === "ArrowDown" || e.code === "KeyS") slide();
+        if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyH") activateBoard();
+      });
+
+      let dragStartX = null, dragStartY = null, dragHandled = false, lastTap = 0;
+      canvas.addEventListener("pointerdown", (e) => { unlockAudioContext(); if (state !== "playing") return; const now = performance.now(); if (now - lastTap < 270) activateBoard(); lastTap = now; dragStartX = e.clientX; dragStartY = e.clientY; dragHandled = false; });
+      canvas.addEventListener("pointermove", (e) => {
+        if (dragStartX === null || dragHandled || state !== "playing") return;
+        const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+        if (Math.hypot(dx, dy) > 24) { dragHandled = true; if (Math.abs(dx) > Math.abs(dy)) { dx > 0 ? moveRight() : moveLeft(); } else { dy < 0 ? jump() : slide(); } }
+      });
+      window.addEventListener("pointerup", () => { dragStartX = null; dragStartY = null; });
+
+      function openGameOverOverlay() {
+        state = "gameover"; const finalSc = Math.floor(score);
+        if (finalSc > bestScore) { bestScore = finalSc; localStorage.setItem("xeid_subway_best", bestScore); }
+        document.getElementById("finalScore").textContent = finalSc.toLocaleString("en-US");
+        document.getElementById("finalCoins").textContent = coins.toLocaleString("en-US");
+        document.getElementById("bestScore").textContent = bestScore.toLocaleString("en-US");
+        document.getElementById("gameOverScreen").classList.remove("hidden");
+      }
+
+      function startBustedSequence() {
+        state = "busted"; isVoicePlaying = true; screenShake = 0.65; hitFlash = 0.55; sirenFlash = 3.0;
+        playerVY = 7.8; isJumping = true; knockAngle = (playerX >= 0 ? -1 : 1) * 0.72; chaserZ = -0.3;
+        const p = project3D(playerX, playerY + 0.6, playerZ);
+        if (p) { spawnBurst(p.x, p.y, "#f7e49e", 28); spawnBurst(p.x, p.y, "#ef4444", 16); addFloatingText("🚨 BUSTED!", p.x, p.y - 60, "#f87171"); }
+        document.getElementById("retryBtn").disabled = true; document.getElementById("changeCharBtn").disabled = true;
+        document.getElementById("gameOverSub").textContent = "انتظر انتهاء الصوتية للبدء من جديد";
+
+        bustedAudio.currentTime = 0; bustedAudio.muted = isMuted;
+        const pr = bustedAudio.play();
+        if (pr && typeof pr.then === "function") {
+          pr.then(() => {
+            const ms = (!isNaN(bustedAudio.duration) && bustedAudio.duration > 0) ? bustedAudio.duration * 1000 + 400 : 20000;
+            clearTimeout(gameOverTimer);
+            gameOverTimer = setTimeout(() => { if (state === "busted") openGameOverOverlay(); unlockRetryButtons(); }, ms);
+          }).catch(() => { clearTimeout(gameOverTimer); gameOverTimer = setTimeout(() => { openGameOverOverlay(); unlockRetryButtons(); }, 1600); });
+        }
+        setTimeout(() => { if (state === "busted") openGameOverOverlay(); }, 950);
+      }
+
+      function handleCrash(isSideBrush = false) {
+        if (invulnTimer > 0 || jetpackTimer > 0 || state !== "playing") return;
+        if (boardTimer > 0) {
+          boardTimer = 0; invulnTimer = 1.6; screenShake = 0.38;
+          trains = trains.filter((t) => t.z > 16 || t.z + t.length < -2); barriers = barriers.filter((b) => b.z > 16 || b.z < -2);
+          spawnBurst(W * 0.5, H * 0.66, "#f7e49e", 28); addFloatingText("🛹 أنقذك اللوح!", W * 0.5, H * 0.52, "#f7e49e");
+          playTone(180, "sawtooth", 0.28, 0.09, 60); return;
+        }
+        if (isSideBrush && stumbleTimer <= 0) {
+          playerLane = prevLane; stumbleTimer = 5.0; chaserZ = -1.45; screenShake = 0.26; sirenFlash = 1.4;
+          addFloatingText("⚠️ انتبه! الضباط خلفك!", W * 0.5, H * 0.48, "#f87171"); playTone(190, "triangle", 0.16, 0.08, 110); playSirenBlip(); return;
+        }
+        startBustedSequence();
+      }
+
+      document.getElementById("startBtn").addEventListener("click", resetGame);
+      document.getElementById("retryBtn").addEventListener("click", resetGame);
+      document.getElementById("changeCharBtn").addEventListener("click", () => { if (isVoicePlaying) return; state = "select"; document.getElementById("gameOverScreen").classList.add("hidden"); document.getElementById("selectScreen").classList.remove("hidden"); document.getElementById("hud").style.display = "none"; });
+
+      function drawSubwayWorld() {
+        const horizonY = H * 0.28, sky = ctx.createLinearGradient(0, 0, 0, horizonY + 35);
+        sky.addColorStop(0, "#05060c"); sky.addColorStop(0.55, "#111019"); sky.addColorStop(1, "rgba(212,175,55,0.32)");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horizonY + 35);
+        [[0.01,0.08,78],[0.09,0.07,52],[0.17,0.09,95],[0.27,0.07,62],[0.64,0.08,86],[0.73,0.07,58],[0.81,0.09,98],[0.91,0.08,66]].forEach(([bx, bw, bh], i) => {
+          const x = W * bx, w = W * bw, y = horizonY - bh; ctx.fillStyle = "#0a0b12"; ctx.fillRect(x, y, w, bh);
+          ctx.fillStyle = i % 2 === 0 ? "rgba(247,228,158,0.24)" : "rgba(56,189,248,0.18)";
+          for (let wy = y + 8; wy < horizonY - 8; wy += 12) for (let wx = x + 6; wx < x + w - 8; wx += 11) if ((Math.floor(wx + wy) + i) % 3 !== 0) ctx.fillRect(wx, wy, 5, 6);
+        });
+        const gnd = ctx.createLinearGradient(0, horizonY, 0, H); gnd.addColorStop(0, "#17140f"); gnd.addColorStop(0.5, "#0e0e13"); gnd.addColorStop(1, "#08080b");
+        ctx.fillStyle = gnd; ctx.fillRect(0, horizonY, W, H - horizonY);
+        const wTL1 = project3D(-4.6, 3.6, 95), wTL2 = project3D(-4.6, 3.6, -5), wBL1 = project3D(-4.6, 0, 95), wBL2 = project3D(-4.6, 0, -5);
+        const wTR1 = project3D(4.6, 3.6, 95), wTR2 = project3D(4.6, 3.6, -5), wBR1 = project3D(4.6, 0, 95), wBR2 = project3D(4.6, 0, -5);
+        if (wTL1 && wTL2 && wBL1 && wBL2) { ctx.fillStyle = "rgba(18,17,24,0.92)"; ctx.beginPath(); ctx.moveTo(wBL1.x, wBL1.y); ctx.lineTo(wBL2.x, wBL2.y); ctx.lineTo(wTL2.x, wTL2.y); ctx.lineTo(wTL1.x, wTL1.y); ctx.closePath(); ctx.fill(); }
+        if (wTR1 && wTR2 && wBR1 && wBR2) { ctx.fillStyle = "rgba(18,17,24,0.92)"; ctx.beginPath(); ctx.moveTo(wBR1.x, wBR1.y); ctx.lineTo(wBR2.x, wBR2.y); ctx.lineTo(wTR2.x, wTR2.y); ctx.lineTo(wTR1.x, wTR1.y); ctx.closePath(); ctx.fill(); }
+        const step = 2.4, offset = trackScroll % step;
+        for (let z = 88 - offset; z > -4; z -= step) for (let l = 0; l < 3; l++) { const cx = laneToX(l), pL = project3D(cx - 0.88, 0, z), pR = project3D(cx + 0.88, 0, z); if (!pL || !pR) continue; ctx.strokeStyle = "rgba(105,84,52,0.58)"; ctx.lineWidth = Math.max(1, pL.s * 0.1); ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y); ctx.stroke(); }
+        for (let l = 0; l < 3; l++) { const cx = laneToX(l); [-0.64, 0.64].forEach((o) => { const f = project3D(cx + o, 0, 95), n = project3D(cx + o, 0, -5); if (!f || !n) return; ctx.strokeStyle = l === playerLane ? "rgba(247,228,158,0.52)" : "rgba(212,175,55,0.28)"; ctx.lineWidth = l === playerLane ? 2.8 : 2; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(n.x, n.y); ctx.stroke(); }); }
+        for (let z = 90 - (trackScroll % 22); z > 0; z -= 22) {
+          const bL = project3D(-4.5, 0, z), tL = project3D(-4.5, 4.9, z), tR = project3D(4.5, 4.9, z), bR = project3D(4.5, 0, z);
+          if (!bL || !tL || !tR || !bR) continue;
+          ctx.strokeStyle = "rgba(212,175,55,0.25)"; ctx.lineWidth = Math.max(1.5, bL.s * 0.12);
+          ctx.beginPath(); ctx.moveTo(bL.x, bL.y); ctx.lineTo(tL.x, tL.y); ctx.lineTo(tR.x, tR.y); ctx.lineTo(bR.x, bR.y); ctx.stroke();
+          const lamp = project3D(0, 4.85, z); if (lamp) { ctx.fillStyle = "#f7e49e"; ctx.shadowColor = "#d4af37"; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(lamp.x, lamp.y, Math.max(2, lamp.s * 0.18), 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }
+        }
+      }
+
+      function drawTrain(tr) {
+        const cx = laneToX(tr.lane), hw = 1.0, zF = Math.max(tr.z, camZ + 0.6), zB = tr.z + tr.length;
+        if (zB <= camZ + 0.6 || zF > 95) return;
+        const fBL = project3D(cx - hw, 0, zF), fBR = project3D(cx + hw, 0, zF), fTL = project3D(cx - hw, TRAIN_H, zF), fTR = project3D(cx + hw, TRAIN_H, zF);
+        const bTL = project3D(cx - hw, TRAIN_H, Math.min(zB, 98)), bTR = project3D(cx + hw, TRAIN_H, Math.min(zB, 98)), bBL = project3D(cx - hw, 0, Math.min(zB, 98)), bBR = project3D(cx + hw, 0, Math.min(zB, 98));
+        if (!fBL || !fBR || !fTL || !fTR || !bTL || !bTR) return;
+        if (tr.moving && tr.z > 0 && tr.z < 55) {
+          const bn = project3D(cx, 0.05, Math.max(tr.z - 8, camZ + 0.8));
+          if (bn) { const g = ctx.createLinearGradient(0, fBL.y, 0, bn.y); g.addColorStop(0, "rgba(250,204,21,0.35)"); g.addColorStop(1, "rgba(250,204,21,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(fBL.x, fBL.y); ctx.lineTo(fBR.x, fBR.y); ctx.lineTo(bn.x + (fBR.x - fBL.x) * 0.75, bn.y); ctx.lineTo(bn.x - (fBR.x - fBL.x) * 0.75, bn.y); ctx.closePath(); ctx.fill(); }
+        }
+        ctx.fillStyle = "#12151e"; ctx.beginPath();
+        if (cx > camX) { ctx.moveTo(fBL.x, fBL.y); ctx.lineTo(bBL.x, bBL.y); ctx.lineTo(bTL.x, bTL.y); ctx.lineTo(fTL.x, fTL.y); }
+        else { ctx.moveTo(fBR.x, fBR.y); ctx.lineTo(bBR.x, bBR.y); ctx.lineTo(bTR.x, bTR.y); ctx.lineTo(fTR.x, fTR.y); }
+        ctx.closePath(); ctx.fill();
+        const rZ = tr.hasRamp ? Math.max(tr.z + 5, camZ + 0.6) : zF, rTL = project3D(cx - hw, TRAIN_H, rZ), rTR = project3D(cx + hw, TRAIN_H, rZ);
+        if (rTL && rTR && rZ < zB) { ctx.fillStyle = "#222632"; ctx.beginPath(); ctx.moveTo(rTL.x, rTL.y); ctx.lineTo(rTR.x, rTR.y); ctx.lineTo(bTR.x, bTR.y); ctx.lineTo(bTL.x, bTL.y); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(212,175,55,0.42)"; ctx.lineWidth = 1.5; ctx.stroke(); }
+        if (tr.hasRamp && rTL && rTR) {
+          const rg = ctx.createLinearGradient(0, rTL.y, 0, fBL.y); rg.addColorStop(0, "#f7e49e"); rg.addColorStop(0.45, "#d4af37"); rg.addColorStop(1, "#6b5214");
+          ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(fBL.x, fBL.y); ctx.lineTo(fBR.x, fBR.y); ctx.lineTo(rTR.x, rTR.y); ctx.lineTo(rTL.x, rTL.y); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#080705"; ctx.font = `900 ${Math.max(8, Math.floor(fBL.s * 0.25))}px Outfit`; ctx.textAlign = "center"; ctx.fillText("▲▲ RAMP ▲▲", (fBL.x + fBR.x) * 0.5, (fBL.y + rTL.y) * 0.52);
+        } else {
+          ctx.fillStyle = tr.color; ctx.beginPath(); ctx.moveTo(fBL.x, fBL.y); ctx.lineTo(fBR.x, fBR.y); ctx.lineTo(fTR.x, fTR.y); ctx.lineTo(fTL.x, fTL.y); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = tr.accent || "#d4af37"; ctx.lineWidth = 2.2; ctx.stroke();
+          const wW = fTR.x - fTL.x, wH = fBL.y - fTL.y;
+          ctx.fillStyle = "#070b12"; ctx.fillRect(fTL.x + wW * 0.12, fTL.y + wH * 0.13, wW * 0.76, wH * 0.35);
+          ctx.fillStyle = tr.accent || "#d4af37"; ctx.fillRect(fTL.x + wW * 0.22, fTL.y + wH * 0.04, wW * 0.56, wH * 0.055);
+          ctx.fillStyle = tr.moving ? "#fef08a" : "#ef4444"; if (tr.moving) { ctx.shadowColor = "#facc15"; ctx.shadowBlur = 16; }
+          ctx.beginPath(); ctx.arc(fTL.x + wW * 0.22, fTL.y + wH * 0.73, Math.max(2, wW * 0.085), 0, Math.PI * 2); ctx.arc(fTL.x + wW * 0.78, fTL.y + wH * 0.73, Math.max(2, wW * 0.085), 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+          ctx.fillStyle = "#f7e49e"; ctx.font = `900 ${Math.max(7, Math.floor(wW * 0.135))}px Outfit`; ctx.textAlign = "center"; ctx.fillText(tr.moving ? "⚡ EXPRESS" : "XEID METRO", fTL.x + wW * 0.5, fTL.y + wH * 0.63);
+        }
+      }
+
+      function drawBarrier(b) {
+        const cx = laneToX(b.lane), pL = project3D(cx - 0.94, 0, b.z), pR = project3D(cx + 0.94, 0, b.z); if (!pL || !pR) return; const w = pR.x - pL.x;
+        if (b.type === "low") { const h = pL.s * 0.88; ctx.fillStyle = "#181920"; ctx.fillRect(pL.x, pL.y - h, w, h); ctx.fillStyle = "#facc15"; ctx.fillRect(pL.x, pL.y - h, w, h * 0.32); ctx.fillStyle = "#080705"; ctx.font = `900 ${Math.max(7, Math.floor(w * 0.13))}px Outfit`; ctx.textAlign = "center"; ctx.fillText("JUMP ↑", pL.x + w * 0.5, pL.y - h * 0.76); }
+        else { const th = pL.s * 2.15, bh = pL.s * 0.78; ctx.fillStyle = "#262833"; ctx.fillRect(pL.x, pL.y - th, w * 0.09, th); ctx.fillRect(pR.x - w * 0.09, pL.y - th, w * 0.09, th); ctx.fillStyle = "#dc2626"; ctx.fillRect(pL.x, pL.y - th, w, bh); ctx.strokeStyle = "#f7e49e"; ctx.lineWidth = 1.5; ctx.strokeRect(pL.x, pL.y - th, w, bh); ctx.fillStyle = "#fff"; ctx.font = `900 ${Math.max(7, Math.floor(w * 0.13))}px Outfit`; ctx.textAlign = "center"; ctx.fillText("SLIDE ↓", pL.x + w * 0.5, pL.y - th + bh * 0.65); }
+      }
+
+      function drawCoin(c) {
+        const p = project3D(c.x, c.y + Math.sin(animTime * 6 + c.z) * 0.12, c.z); if (!p) return;
+        const r = Math.max(3.5, p.s * 0.29), spin = Math.max(0.24, Math.abs(Math.cos(animTime * 6 + c.z * 0.4)));
+        ctx.save(); ctx.translate(p.x, p.y); ctx.scale(spin, 1);
+        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r); g.addColorStop(0, "#fff8cc"); g.addColorStop(0.55, "#d4af37"); g.addColorStop(1, "#8a6618");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        if (logoLoaded) { ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(xeidLogo, -r * 0.78, -r * 0.78, r * 1.56, r * 1.56); ctx.restore(); }
+        else { ctx.fillStyle = "#080705"; ctx.font = `900 ${Math.max(6, Math.floor(r * 0.75))}px Outfit`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("EID", 0, 1); }
+        ctx.restore();
+      }
+
+      function drawPowerup(pw) {
+        const p = project3D(laneToX(pw.lane), pw.y + Math.sin(animTime * 5.5) * 0.2, pw.z); if (!p) return;
+        const r = Math.max(7, p.s * 0.42), col = { magnet: "#38bdf8", sneakers: "#facc15", jetpack: "#fb923c", mult: "#4ade80" }[pw.kind] || "#facc15";
+        const ic = { magnet: "🧲", sneakers: "👟", jetpack: "🚀", mult: "⭐" }[pw.kind] || "⭐";
+        ctx.save(); ctx.translate(p.x, p.y); ctx.shadowColor = col; ctx.shadowBlur = 18;
+        ctx.fillStyle = "rgba(8,8,14,0.9)"; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.font = `${Math.max(11, Math.floor(r * 1.1))}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(ic, 0, 1); ctx.restore();
+      }
+
+      function drawSpeedLines() {
+        const it = jetpackTimer > 0 ? 0.55 : Math.max(0, (runSpeed - 28) / 22) * 0.35; if (it <= 0.02) return;
+        ctx.save(); ctx.strokeStyle = jetpackTimer > 0 ? `rgba(251,146,60,${it})` : `rgba(247,228,158,${it})`; ctx.lineWidth = 2;
+        for (let i = 0; i < 12; i++) { const side = i % 2 === 0 ? 0 : W, y = ((animTime * 900 + i * 97) % H), len = 35 + (i % 4) * 22; ctx.beginPath(); ctx.moveTo(side, y); ctx.lineTo(side === 0 ? len : W - len, y + 18); ctx.stroke(); }
+        ctx.restore();
+      }
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+        if (state !== "paused") animTime += dt;
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
+        if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - dt);
+        if (sirenFlash > 0) sirenFlash = Math.max(0, sirenFlash - dt);
+        if (coinComboTimer > 0) { coinComboTimer -= dt; if (coinComboTimer <= 0) coinCombo = 0; }
+
+        if (state === "busted") {
+          playerZ += (-2.8 - playerZ) * Math.min(1, dt * 8); playerY += playerVY * dt; playerVY -= 26 * dt; if (playerY < 0) { playerY = 0; playerVY = 0; }
+          knockAngle += ((playerX >= 0 ? -1.15 : 1.15) - knockAngle) * Math.min(1, dt * 10);
+        }
+
+        if (state === "playing") {
+          runSpeed = Math.min(48, runSpeed + dt * 0.34);
+          const activeSpeed = jetpackTimer > 0 ? runSpeed * 1.45 : runSpeed, dz = activeSpeed * dt;
+          trackScroll += dz; const mult = multTimer > 0 ? 2 : 1; score += dz * 1.25 * mult;
+          if (bestScore > 0 && !newBestAnnounced && Math.floor(score) > bestScore) { newBestAnnounced = true; addFloatingText("🏆 رقم قياسي جديد!", W * 0.5, H * 0.3, "#4ade80"); playTone(720, "triangle", 0.22, 0.08, 1180); }
+          if (invulnTimer > 0) invulnTimer -= dt; if (stumbleTimer > 0) stumbleTimer -= dt;
+          if (boardTimer > 0) boardTimer = Math.max(0, boardTimer - dt); if (magnetTimer > 0) magnetTimer = Math.max(0, magnetTimer - dt);
+          if (sneakersTimer > 0) sneakersTimer = Math.max(0, sneakersTimer - dt); if (multTimer > 0) multTimer = Math.max(0, multTimer - dt);
+          if (jetpackTimer > 0) { jetpackTimer = Math.max(0, jetpackTimer - dt); if (jetpackTimer === 0) invulnTimer = 1.6; }
+
+          playerX += (laneToX(playerLane) - playerX) * Math.min(1, dt * 16); bankAngle *= Math.pow(0.001, dt);
+          camX += (playerX * 0.36 - camX) * Math.min(1, dt * 8); camY += (3.4 + playerY * 0.78 - camY) * Math.min(1, dt * 7);
+          if (isSliding) { slideTimer -= dt; if (slideTimer <= 0) isSliding = false; }
+
+          nextPatternZ -= dz; if (nextPatternZ < 92) spawnPattern();
+          trains.forEach((t) => { t.z -= dz * (t.moving ? 1.55 : 1.0); if (t.moving && !t.hornPlayed && t.z < 36 && t.z > 20) { t.hornPlayed = true; playTone(170, "sawtooth", 0.22, 0.04, 145); } });
+          barriers.forEach((b) => { b.z -= dz; }); powerups.forEach((pw) => { pw.z -= dz; });
+          coinItems.forEach((c) => { c.z -= dz; if (magnetTimer > 0 && !c.collected && c.z < 18 && c.z > -1.5) { c.x += (playerX - c.x) * Math.min(1, dt * 15); c.y += ((playerY + 0.7) - c.y) * Math.min(1, dt * 15); } });
+
+          if (jetpackTimer > 0) { playerY += (JETPACK_H - playerY) * Math.min(1, dt * 7); playerVY = 0; isJumping = false; isSliding = false; }
+          else {
+            let groundH = 0;
+            for (const t of trains) if (Math.abs(playerX - laneToX(t.lane)) < 0.88 && t.z <= 0.6 && t.z + t.length >= -0.4) {
+              if (t.hasRamp && t.z > -4.6) groundH = Math.max(groundH, Math.max(0, Math.min(1, (0.6 - t.z) / 5.0)) * TRAIN_H);
+              else if (playerY >= TRAIN_H - 0.55) groundH = Math.max(groundH, TRAIN_H);
+            }
+            if (isJumping || playerY > groundH) { playerY += playerVY * dt; playerVY -= 33 * dt; if (playerY <= groundH) { playerY = groundH; playerVY = 0; isJumping = false; } }
+            else playerY = groundH;
+          }
+
+          if (jetpackTimer <= 0) {
+            for (const t of trains) if (Math.abs(playerX - laneToX(t.lane)) < 0.82 && t.z < 0.55 && t.z + t.length > -0.35) { if (t.hasRamp && t.z > -4.6) continue; if (playerY < TRAIN_H - 0.55) { handleCrash(t.z <= -0.8); break; } }
+            for (const b of barriers) if (Math.abs(playerX - laneToX(b.lane)) < 0.8 && b.z < 0.55 && b.z > -0.55) { if (b.type === "low" && playerY < 0.78) { handleCrash(false); break; } if (b.type === "high" && !isSliding && playerY < 1.85) { handleCrash(false); break; } }
+          }
+
+          for (const c of coinItems) if (!c.collected && Math.abs(c.z) < 1.1 && Math.abs(c.x - playerX) < 1.0 && Math.abs(c.y - (playerY + 0.7)) < 1.2) {
+            c.collected = true; coins++; score += 20 * mult; coinCombo = Math.min(12, coinCombo + 1); coinComboTimer = 0.65;
+            const pos = project3D(c.x, c.y, 0); if (pos) spawnBurst(pos.x, pos.y, "#f7e49e", 6);
+            playTone(760 + coinCombo * 48, "sine", 0.08, 0.055, 1150 + coinCombo * 48);
+          }
+          for (const pw of powerups) if (!pw.collected && Math.abs(pw.z) < 1.1 && Math.abs(laneToX(pw.lane) - playerX) < 1.0 && Math.abs(pw.y - (playerY + 0.7)) < 1.3) {
+            pw.collected = true; const p = project3D(playerX, playerY + 1, 0);
+            if (pw.kind === "magnet") { magnetTimer = 10; if (p) addFloatingText("🧲 مغناطيس العملات!", p.x, p.y - 40, "#7dd3fc"); }
+            else if (pw.kind === "sneakers") { sneakersTimer = 10; if (p) addFloatingText("👟 قفز خارق!", p.x, p.y - 40, "#facc15"); }
+            else if (pw.kind === "jetpack") { jetpackTimer = 8; spawnJetpackCoins(); if (p) addFloatingText("🚀 نفاث XEID!", p.x, p.y - 40, "#fb923c"); }
+            else if (pw.kind === "mult") { multTimer = 12; if (p) addFloatingText("⭐ مضاعف 2x!", p.x, p.y - 40, "#4ade80"); }
+            playTone(520, "triangle", 0.22, 0.08, 1120);
+          }
+
+          trains = trains.filter((t) => t.z + t.length > -10); barriers = barriers.filter((b) => b.z > -6);
+          coinItems = coinItems.filter((c) => !c.collected && c.z > -4); powerups = powerups.filter((pw) => !pw.collected && pw.z > -4);
+          chaserZ += ((stumbleTimer > 0 ? -1.55 : -3.7) - chaserZ) * Math.min(1, dt * 3);
+
+          document.getElementById("scoreVal").textContent = Math.floor(score).toLocaleString("en-US");
+          document.getElementById("coinsVal").textContent = coins.toLocaleString("en-US");
+          document.getElementById("speedVal").textContent = (activeSpeed / 25).toFixed(1) + "x";
+          document.getElementById("multBadge").textContent = "x" + mult;
+          document.getElementById("chipJetpack").classList.toggle("active", jetpackTimer > 0); if (jetpackTimer > 0) document.getElementById("jetpackTime").textContent = Math.ceil(jetpackTimer) + "s";
+          document.getElementById("chipBoard").classList.toggle("active", boardTimer > 0); if (boardTimer > 0) document.getElementById("boardTime").textContent = Math.ceil(boardTimer) + "s";
+          document.getElementById("chipMagnet").classList.toggle("active", magnetTimer > 0); if (magnetTimer > 0) document.getElementById("magnetTime").textContent = Math.ceil(magnetTimer) + "s";
+          document.getElementById("chipSneakers").classList.toggle("active", sneakersTimer > 0); if (sneakersTimer > 0) document.getElementById("sneakersTime").textContent = Math.ceil(sneakersTimer) + "s";
+          document.getElementById("chipMult").classList.toggle("active", multTimer > 0); if (multTimer > 0) document.getElementById("multTime").textContent = Math.ceil(multTimer) + "s";
+          document.getElementById("boardBtn").disabled = boardCharges <= 0 || boardTimer > 0 || jetpackTimer > 0;
+        }
+
+        if (state !== "paused") {
+          for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; if (pt.life <= 0) particles.splice(i, 1); }
+          for (let i = floatingTexts.length - 1; i >= 0; i--) { const ft = floatingTexts[i]; ft.y += ft.vy * dt; ft.life -= dt; if (ft.life <= 0) floatingTexts.splice(i, 1); }
+        }
+
+        ctx.save();
+        if (screenShake > 0) ctx.translate((Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18);
+        ctx.clearRect(0, 0, W, H); drawSubwayWorld();
+
+        const rq = [];
+        trains.forEach((t) => rq.push({ z: t.z + t.length * 0.5, k: "t", r: t }));
+        barriers.forEach((b) => rq.push({ z: b.z, k: "b", r: b }));
+        coinItems.forEach((c) => rq.push({ z: c.z, k: "c", r: c }));
+        powerups.forEach((pw) => rq.push({ z: pw.z, k: "p", r: pw }));
+        rq.sort((a, b) => b.z - a.z);
+        rq.forEach((it) => { if (it.k === "t") drawTrain(it.r); else if (it.k === "b") drawBarrier(it.r); else if (it.k === "c") drawCoin(it.r); else drawPowerup(it.r); });
+
+        const sp = project3D(playerX, playerY > TRAIN_H + 0.5 ? 0 : Math.min(playerY, TRAIN_H), playerZ), pp = project3D(playerX, playerY, playerZ);
+        if (sp && pp) { ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(sp.x, sp.y, Math.max(8, sp.s * 0.36), Math.max(3, sp.s * 0.12), 0, 0, Math.PI * 2); ctx.fill(); }
+        if (pp && magnetTimer > 0) { ctx.save(); ctx.strokeStyle = "rgba(56,189,248,0.55)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(pp.x, pp.y - 42, 36 + Math.sin(animTime * 12) * 8, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+        if (pp && (invulnTimer <= 0 || Math.floor(animTime * 16) % 2 === 0)) drawCharacterSprite(ctx, CHARACTERS[selectedCharIndex], pp.x, pp.y, pp.s / 78, animTime, isJumping, isSliding, boardTimer > 0, sneakersTimer > 0, jetpackTimer > 0, bankAngle, knockAngle);
+        if (chaserZ > -4.2 && jetpackTimer <= 0) { const pSw = project3D(playerX - 0.8, 0, chaserZ), pSf = project3D(playerX + 0.8, 0, chaserZ); if (pSw) drawChaser(ctx, "swat", pSw.x, pSw.y, pSw.s / 82, animTime); if (pSf) drawChaser(ctx, "ssf", pSf.x, pSf.y, pSf.s / 82, animTime); }
+        drawSpeedLines();
+        particles.forEach((pt) => { ctx.fillStyle = pt.color; ctx.globalAlpha = Math.max(0, pt.life * 2); ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; });
+        floatingTexts.forEach((ft) => { ctx.save(); ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife); ctx.font = "900 18px Cairo, Outfit, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#050506"; ctx.fillText(ft.text, ft.x + 2, ft.y + 2); ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore(); });
+        if (sirenFlash > 0 || state === "busted") { const isRed = Math.floor(animTime * 9) % 2 === 0, g = ctx.createRadialGradient(W * 0.5, H * 0.5, H * 0.25, W * 0.5, H * 0.5, W * 0.7); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, isRed ? "rgba(239,68,68,0.3)" : "rgba(59,130,246,0.3)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+        if (hitFlash > 0) { ctx.fillStyle = `rgba(212,175,55,${hitFlash * 0.45})`; ctx.fillRect(0, 0, W, H); }
+        ctx.restore();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

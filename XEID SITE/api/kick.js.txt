@@ -1,0 +1,91 @@
+module.exports = async function handler(req, res) {
+  // السماح للموقع بقراءة البيانات وتخزينها مؤقتاً 30 ثانية لتسريع التحميل
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
+
+  const CHANNEL = "xeid";
+  const headers = {
+    "User-Agent":
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    Accept: "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9,ar;q=0.8",
+    Referer: `https://kick.com/${CHANNEL}`,
+    Origin: "https://kick.com",
+  };
+
+  async function fetchJson(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      const response = await fetch(url, { headers, signal: controller.signal });
+      if (!response.ok) return null;
+      return await response.json();
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  try {
+    // جلب بيانات القناة، الفيديوهات السابقة، واللقطات في نفس الوقت
+    const [channel, videosRaw, clipsRaw] = await Promise.all([
+      fetchJson(`https://kick.com/api/v2/channels/${CHANNEL}`),
+      fetchJson(`https://kick.com/api/v2/channels/${CHANNEL}/videos`),
+      fetchJson(`https://kick.com/api/v2/channels/${CHANNEL}/clips?sort=view&time=month`),
+    ]);
+
+    if (!channel) {
+      return res.status(502).json({
+        ok: false,
+        error: "تعذر جلب البيانات من Kick حالياً",
+      });
+    }
+
+    const isLive = Boolean(channel.livestream && channel.livestream.is_live !== false);
+    const viewers = Number(channel.livestream?.viewer_count || 0);
+    const followers = Number(channel.followers_count || 0);
+
+    // تجهيز قائمة البثوث السابقة (VODs)
+    const rawVods = Array.isArray(videosRaw)
+      ? videosRaw
+      : Array.isArray(channel.previous_livestreams)
+      ? channel.previous_livestreams
+      : [];
+
+    const videos = rawVods.slice(0, 6).map((v) => {
+      const uuid = v?.video?.uuid || v?.uuid || "";
+      return {
+        title: v?.session_title || v?.video?.title || "بث مباشر — XEID",
+        url: uuid ? `https://kick.com/${CHANNEL}/videos/${uuid}` : `https://kick.com/${CHANNEL}/videos`,
+        thumbnail: v?.thumbnail?.src || v?.thumbnail?.url || "",
+        views: Number(v?.views || v?.video?.views || 0),
+        durationMs: Number(v?.duration || 0),
+        category: v?.categories?.[0]?.name || "Just Chatting",
+      };
+    });
+
+    // تجهيز قائمة اللقطات (Clips)
+    const rawClips = Array.isArray(clipsRaw?.clips) ? clipsRaw.clips : [];
+    const clips = rawClips.slice(0, 4).map((c) => ({
+      title: c?.title || "لقطة XEID",
+      url: c?.id ? `https://kick.com/${CHANNEL}?clip=${c.id}` : `https://kick.com/${CHANNEL}/clips`,
+      thumbnail: c?.thumbnail_url || "",
+      views: Number(c?.views || c?.view_count || 0),
+      duration: Number(c?.duration || 30),
+      creator: c?.creator?.username || "xEiD",
+      category: c?.category?.name || "Kick",
+    }));
+
+    return res.status(200).json({
+      ok: true,
+      isLive,
+      viewers,
+      followers,
+      videos,
+      clips,
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+};
